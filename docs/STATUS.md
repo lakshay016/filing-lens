@@ -4,11 +4,12 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** R2. Both development pairs (Apple, Microsoft FY2022→2023) pass the
-  source-only extraction check under parser v4. Pages `data/r2/apple-1a.html` and
-  `data/r2/msft-1a.html` are generated with the frozen comparison (`r2-freeze`) and remain
-  unopened. Next: the agent-run technical pilot, or the independent reference list and
-  human sessions once readers are recruited. Human reading time and usefulness are unmeasured.
+- **Current task:** R2 agent pilot scored (2026-12-03, `docs/reviews/R2-pilot.md`). Agent
+  page reader recovered all 20 items of an agent reference list (Apple 8, Microsoft 12), with
+  0 unsupported claims. Verified defect: long Apple risk titles (>120 chars) are not headings,
+  so the page's "In the SEC original, under …" hint names the wrong risk factor. Next: brief
+  `docs/briefs/R2-risk-title-headings.md` (parser v5), then the R5 retrieval experiment.
+  Human reading time and usefulness remain unmeasured.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
 - **Lead:** Opus 5.5 from 2026-11-17.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
@@ -31,7 +32,7 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 | Disk space | ~619 GB free |
 | Sample watchlist `holdings.sample.toml` | Done (author has no real holdings) |
 | Ollama | Skipped; optional |
-| WRDS / CRSP access | Registered, not approved. Proceeding with the fallback (SPEC §11.4) |
+| WRDS / CRSP access | Approved (author report, 2026-12). CRSP CIZ monthly and CCM link forms open; SEC Analytics CIK–GVKEY form denied; CCM CIK semantics unverified. Outside the current sprint (SPEC §16.1) |
 
 ## Open questions for the author
 
@@ -46,6 +47,17 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-03 — R2 agent-run technical pilot scored
+- Protocol frozen first (`132412c`). Two fresh Sonnet 5.5 sessions (High requested, not
+  applied by the app): a reference reader on the originals and a parser-free Item 1A copy
+  (frozen `da5f114`), and a page reader on the r2-freeze pages (frozen `572b816`).
+  Transcript audits show neither read outside its folder.
+- Apple 8/8, Microsoft 12/12 recovered; 0 unsupported; 6 verified extras. Three reference
+  sub-claims wrong or overstated (raw-diff errors: unchanged sentences read as added).
+- Defect: `_HEADING_MAX_LEN = 120` makes 23/35 Apple FY2022 title lines body text; wrong
+  source-section hints on the page. Microsoft run-in titles give coarse hints. Fix brief
+  written; not dispatched. A sec.gov byte re-check was blocked (needs `.env`); stored originals used.
 
 ### 2026-11-18 — parser v4: repeated Item page headers
 - Microsoft's bare "Item 1A" page header (14 per filing) made segmentation start Item 1A

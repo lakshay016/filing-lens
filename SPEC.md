@@ -1158,6 +1158,9 @@ Designed for, not built now. Each names the seam where it attaches.
 | 2026-11-15 | Test fixtures are four complete public 10-Ks (Apple and Exxon Mobil, fiscal 2022 and 2023), zstd-compressed under `tests/fixtures/filings/` | Small when compressed; gives real consecutive pairs for parser and aligner tests |
 | 2026-11-15 | The minimal LLM client (§10: one OpenAI-compatible client, privacy failover, disk cache, replay mode) is built at task 1.14; task 2.2 extends it | Slice-1 summaries need it |
 | 2026-11-15 | Briefs for every slice-0 and slice-1 task live in `docs/briefs/`. Where a brief is more specific than this spec, the brief applies and the decision is listed here | Lead hand-over on 2026-11-16 |
+| 2026-12-03 | R2 runs as an agent-only technical pilot under a protocol frozen before any page was opened. The source-only list is called an *agent reference list*; "human gold" is reserved for human judgments. Reader runtime is never used as reading time | Author authorised the agent pilot; no readers recruited |
+| 2026-12-03 | Parser v4 baseline (`r2-freeze`, pages `data/r2/*.html`, frozen pilot lists) is kept unchanged; heading fixes regenerate into new paths | The pilot is the comparison point for v5 and R5 |
+| 2026-12-03 | Next: entirely bold single-sentence blocks may be headings beyond 120 characters (parser v5); Microsoft run-in bold titles stay a known limitation. Then R5 (paragraph history vs fiscal-year-filtered search, same corpus, questions and evidence budget) | Verified false source-section hints on Apple; no item-level miss in the pilot |
 
 ### 16.1 WRDS research notes (2026-11-14, from public pages; re-check when access is granted)
 
@@ -1182,6 +1185,11 @@ Designed for, not built now. Each names the seam where it attaches.
   faculty and students through WRDS **or CHASS (UTORid login)**. CHASS may not share the
   WRDS between-term blackout; ask the library. `CrspPriceSource` should read from local
   Parquet files so it does not care which platform the data came from.
+- **Status update (author report, recorded 2026-12-03):** WRDS account approved. The CRSP
+  CIZ monthly stock query form and the CCM linking form open; the separate SEC Analytics
+  CIK–GVKEY query form was denied. CCM accepts CIK as input, but whether its CIK reflects
+  historical or current CIKs is unverified. WRDS is outside the current sprint; agent
+  sessions use only public SEC data and synthetic fixtures.
 
 ## 17. Open items
 
