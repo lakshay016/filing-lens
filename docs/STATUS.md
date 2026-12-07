@@ -4,10 +4,9 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** parser v5 (long bold italic risk titles are headings) is in a pull request
-  awaiting review (2026-12-07, `docs/reviews/R2-pairs.md`). Open point for the lead: headings
-  are not compared, so a reworded or removed title no longer counts as a change. Then the R5
-  retrieval experiment. Human reading time and usefulness remain unmeasured.
+- **Current task:** parser v5 (risk titles are compared paragraphs and also headings) is in
+  PR #18 awaiting review (2026-12-07, `docs/reviews/R2-pairs.md`). Then the R5 retrieval
+  experiment. Human reading time and usefulness remain unmeasured.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
 - **Lead:** Opus 5.5 from 2026-11-17.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
@@ -46,13 +45,15 @@ The first human study is R2. Arrange independent readers, collect must-see refer
 
 ## Log
 
-### 2026-12-07 — parser v5: long risk titles as headings
-- A bold italic one-sentence title ending in a full stop may be a heading up to 300
-  characters. Narrower than the brief, which also caught Exxon body text (SPEC §16).
-- 23 and 21 Apple titles became headings; other paragraph text and hashes unchanged; no
-  change in Microsoft or Exxon. The Apple FX hint now names the U.S.-dollar title.
-- All four extraction checks pass with 0 unexplained, after a fix to the check script for
-  headings stored cut at 200 characters. 340 tests pass, 0 skipped; ruff and mypy clean.
+### 2026-12-07 — parser v5: risk titles are paragraphs and headings
+- A bold italic one-sentence title (at most 300 characters) is a paragraph under its category
+  and the heading of the paragraphs after it. A first form (headings only) was sent back: it
+  removed titles from comparison.
+- Apple gains 6 and 7 short-title paragraphs; every v4 paragraph is unchanged; no change in
+  Microsoft or Exxon. The three reworded or removed titles show as changes; the FX hint
+  names the U.S.-dollar title.
+- All four extraction checks pass with 0 unexplained. 342 tests pass, 0 skipped; ruff and
+  mypy clean.
 
 ### 2026-12-03 — R2 agent-run technical pilot scored
 - Protocol frozen first (`132412c`). Two fresh Sonnet 5.5 sessions (High requested, not
