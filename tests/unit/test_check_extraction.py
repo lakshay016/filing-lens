@@ -216,3 +216,23 @@ def test_late_start_at_a_page_header_fails_the_interior_check() -> None:
     assert len(rec.unexplained) == 1
     assert rec.unexplained[0].first_words.startswith("Risk number 0 concerns")
     assert not rec.passed
+
+
+def test_heading_stored_cut_short_covers_the_whole_title() -> None:
+    title = "The Company is exposed to " + "many different and varied " * 8 + "risks of loss."
+    assert 200 < len(title) <= 300
+    marker = f"<p>{_para(0, TOPICS[0])}</p>"
+    doc = _filing().decode().replace(marker, f"<p><b><i>{title}</i></b></p>{marker}").encode()
+    stored = _stored(doc)
+    assert stored[0].heading_path == (title[:200],)
+    report = ce.analyse(doc, stored, "1A")
+    assert report.recon.stretches == []
+    assert report.passed
+
+    # A cut heading that the parser's own heading blocks do not complete still fails.
+    blocks = extract_blocks(doc)
+    seg = segment(blocks, None)
+    section = next(s for s in seg.sections if s.item == "1A")
+    cut = [replace(b, text=b.text[:200]) if b.text == title else b for b in blocks]
+    rec = ce.reconcile(ce.raw_text(doc), cut, seg.sections, section, stored)
+    assert len(rec.unexplained) == 1
