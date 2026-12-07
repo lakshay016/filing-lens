@@ -288,7 +288,9 @@ Output: an ordered list of blocks `{kind: text|table|heading, text, html_offset}
    line appearing ≥ 5 times in the document), "Table of Contents" back-links.
 5. Normalise Unicode (NFKC), non-breaking spaces, smart quotes, and whitespace.
 6. Heading detection: a short block (≤ 120 characters) that is bold/underlined/all-caps
-   or matches an Item pattern is a `heading`.
+   or matches an Item pattern is a `heading`. A block that is entirely bold and italic and
+   is one sentence ending in a full stop is a title: it may be up to 300 characters and
+   nests below plain bold headings.
 
 ### 5.4 Item segmentation
 
@@ -1161,6 +1163,7 @@ Designed for, not built now. Each names the seam where it attaches.
 | 2026-12-03 | R2 runs as an agent-only technical pilot under a protocol frozen before any page was opened. The source-only list is called an *agent reference list*; "human gold" is reserved for human judgments. Reader runtime is never used as reading time | Author authorised the agent pilot; no readers recruited |
 | 2026-12-03 | Parser v4 baseline (`r2-freeze`, pages `data/r2/*.html`, frozen pilot lists) is kept unchanged; heading fixes regenerate into new paths | The pilot is the comparison point for v5 and R5 |
 | 2026-12-03 | Next: entirely bold single-sentence blocks may be headings beyond 120 characters (parser v5); Microsoft run-in bold titles stay a known limitation. Then R5 (paragraph history vs fiscal-year-filtered search, same corpus, questions and evidence budget) | Verified false source-section hints on Apple; no item-level miss in the pilot |
+| 2026-12-07 | **Parser v5 narrows the 2026-12-03 rule** (§5.3 rule 6): the 300-character limit needs a block that is entirely bold **and italic**, one sentence, ending in a full stop; only such titles nest below plain bold headings. Not covered: bold non-italic titles over 120 characters (two per Microsoft filing, besides run-in titles) | "Entirely bold" also turned Exxon signature-page sentences and a table column label into headings. The narrower rule gives the same Apple result and changes no Exxon or Microsoft paragraph or heading path on the seven stored filings |
 
 ### 16.1 WRDS research notes (2026-11-14, from public pages; re-check when access is granted)
 
