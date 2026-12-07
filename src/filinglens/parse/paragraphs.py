@@ -11,6 +11,7 @@ from filinglens.parse.normalize import count_tokens, exact_hash, masked_hash, no
 
 SHORT_CHARS = 40
 HEADING_MAX_CHARS = 200
+TITLE_LEVEL = 4  # a risk-factor title nests below a plain bold (level 3) category heading
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,11 +60,14 @@ def _section_paragraphs(
         if index in skip:
             continue  # a running Item page header: not a paragraph, not in any path
         block = blocks[index]
-        if block.kind == "heading":
+        if block.kind == "heading" or block.is_title:
             flush()  # emitted under the path as it was before this heading
-            while stack and stack[-1][0] >= block.level:
+            level = TITLE_LEVEL if block.is_title else block.level
+            while stack and stack[-1][0] >= level:
                 stack.pop()
-            stack.append((block.level, block.text))
+            if block.is_title:
+                emit(block.text, False)  # compared like any paragraph, under its category
+            stack.append((level, block.text))
         elif block.kind == "table":
             flush()
             emit(f"{block.caption}\n{block.text}" if block.caption else block.text, True)

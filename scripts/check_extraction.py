@@ -49,7 +49,6 @@ from filinglens.parse.items import (
     find_candidates,
     segment,
 )
-from filinglens.parse.paragraphs import HEADING_MAX_CHARS
 
 MIN_STRETCH = 40
 TOC_ROW_MAX_GAIN = 1000  # "little text between contents entries"
@@ -441,9 +440,6 @@ def reconcile(
     s = raw.text[start:end].rstrip()
     rec.section_chars = len(s)
 
-    heading_texts = sorted({norm(b.text) for b in blocks[section.start : section.end]
-                            if b.kind == "heading" and b.text.strip()})  # fmt: skip
-
     # Everything from the raw heading line on must be covered by stored paragraphs (or be
     # classified), so a parser section that starts late leaves an uncovered stretch.
     intervals: list[tuple[int, int]] = [(0, heading_len)]
@@ -467,12 +463,8 @@ def reconcile(
             ht = norm(h)
             at = s.find(ht, window_start, spans[0][0]) if ht else -1
             if at != -1:
-                size = len(ht)
-                if len(h) == HEADING_MAX_CHARS:  # stored cut short: cover the whole title
-                    whole = (t for t in heading_texts if t.startswith(ht) and s.startswith(t, at))
-                    size = max(map(len, whole), default=size)
-                intervals.append((at, at + size))
-                window_start = at + size
+                intervals.append((at, at + len(ht)))
+                window_start = at + len(ht)
         prev_path = p.heading_path
         intervals += spans
         cursor = spans[-1][1]
@@ -480,6 +472,8 @@ def reconcile(
 
     merged = _merge(intervals)
     rec.covered_chars = sum(b - a for a, b in merged)
+    heading_texts = sorted({norm(b.text) for b in blocks[section.start : section.end]
+                            if b.kind == "heading" and b.text.strip()})  # fmt: skip
     furniture = _furniture(raw.lines)
     gaps: list[tuple[int, int]] = []
     last = 0

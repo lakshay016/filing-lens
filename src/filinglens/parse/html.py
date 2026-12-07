@@ -23,9 +23,11 @@ class Block:
     kind: BlockKind
     text: str
     source_line: int = 0  # lxml sourceline of the block's first element; 0 if unknown
-    level: int = 0  # headings only: 1 Item/Part, 2 all-caps, 3 bold, 4 title or underline
+    level: int = 0  # headings only: 1 Item/Part line, 2 all-caps, 3 bold, 4 underline only
     is_list_item: bool = False
     caption: str | None = None  # tables only
+    # A risk-factor title, whatever its ``kind``: a paragraph that also heads what follows.
+    is_title: bool = False
 
 
 class NotHtmlError(ValueError):
@@ -58,8 +60,7 @@ _FURNITURE_PHRASES = frozenset({"table of contents", "index", "back to top"})
 _REPEAT_MAX_LEN = 80
 _REPEAT_MIN_COUNT = 5
 _HEADING_MAX_LEN = 120
-# Risk-factor titles set as one bold italic sentence may be longer (Apple's longest is 263).
-_TITLE_MAX_LEN = 300
+_TITLE_MAX_LEN = 300  # Apple's longest risk-factor title is 263
 # A sentence end followed by the start of another; a single capital before the stop ("U.S.")
 # is an abbreviation, not an end.
 _SENTENCE_BREAK_RE = re.compile(r"""(?<!\b[A-Z])[.!?]["')\]]*\s+["'(\[]*[A-Z]""")
@@ -397,12 +398,24 @@ def _remove_furniture(items: list[tuple[_Raw, bool]]) -> list[tuple[_Raw, bool]]
     return kept
 
 
+def _is_title(raw: _Raw, is_list: bool) -> bool:
+    """One bold italic sentence ending in a full stop. Item and Part lines never are."""
+    text = raw.text
+    return (
+        raw.bold
+        and raw.italic
+        and not is_list
+        and len(text) <= _TITLE_MAX_LEN
+        and text.endswith(".")
+        and any(c.isalpha() for c in text)
+        and _SENTENCE_BREAK_RE.search(text) is None
+        and _HEADING_ITEM_RE.match(text) is None
+    )
+
+
 def _classify(raw: _Raw, is_list: bool) -> tuple[BlockKind, int]:
     text = raw.text
-    sentence_title = raw.bold and raw.italic and text.endswith(".")
-    long_title = sentence_title and _SENTENCE_BREAK_RE.search(text) is None
-    limit = _TITLE_MAX_LEN if long_title else _HEADING_MAX_LEN
-    if len(text) > limit or not any(c.isalpha() for c in text) or is_list:
+    if len(text) > _HEADING_MAX_LEN or not any(c.isalpha() for c in text) or is_list:
         return "text", 0
     item_like = _HEADING_ITEM_RE.match(text) is not None
     caps = _is_all_caps(text)
@@ -413,8 +426,7 @@ def _classify(raw: _Raw, is_list: bool) -> tuple[BlockKind, int]:
     if raw.from_h or caps:
         return "heading", 2
     if raw.bold:
-        # A bold italic sentence is a title: it nests under a bold category header.
-        return "heading", 4 if sentence_title else 3
+        return "heading", 3
     return "heading", 4
 
 
@@ -456,5 +468,6 @@ def extract_blocks(document: bytes | str) -> list[Block]:
             blocks.append(Block("table", raw.text, raw.line, caption=caption))
         else:
             kind, level = _classify(raw, is_list)
-            blocks.append(Block(kind, raw.text, raw.line, level, is_list))
+            title = _is_title(raw, is_list)
+            blocks.append(Block(kind, raw.text, raw.line, level, is_list, is_title=title))
     return blocks

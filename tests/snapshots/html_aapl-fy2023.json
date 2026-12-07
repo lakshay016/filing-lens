@@ -1,8 +1,8 @@
 {
   "blocks_by_kind": {
-    "heading": 222,
+    "heading": 201,
     "table": 49,
-    "text": 459
+    "text": 480
   },
   "first_15_tables": [
     [
@@ -195,75 +195,23 @@
       "Macroeconomic and Industry Risks"
     ],
     [
-      4,
-      "The Company's operations and performance depend significantly on global and regional economic conditions and adverse economic conditions can materially adversely affect the Company's business, results of operations and financial condition."
-    ],
-    [
-      4,
-      "The Company's business can be impacted by political events, trade and other international disputes, war, terrorism, natural disasters, public health issues, industrial accidents and other business interruptions."
-    ],
-    [
-      4,
-      "Global markets for the Company's products and services are highly competitive and subject to rapid technological change, and the Company may be unable to compete effectively in these markets."
-    ],
-    [
       3,
       "Business Risks"
     ],
     [
-      4,
-      "To remain competitive and stimulate customer demand, the Company must successfully manage frequent introductions and transitions of products and services."
-    ],
-    [
-      4,
-      "The Company depends on component and product manufacturing and logistical services provided by outsourcing partners, many of which are located outside of the U.S."
-    ],
-    [
-      4,
-      "Future operating results depend upon the Company's ability to obtain components in sufficient quantities on commercially reasonable terms."
-    ],
-    [
-      4,
-      "The Company's products and services may be affected from time to time by design and manufacturing defects that could materially adversely affect the Company's business and result in harm to the Company's reputation."
-    ],
-    [
-      4,
-      "The Company is exposed to the risk of write-downs on the value of its inventory and other assets, in addition to purchase commitment cancellation risk."
-    ],
-    [
-      4,
-      "The Company relies on access to third-party intellectual property, which may not be available to the Company on commercially reasonable terms or at all."
-    ],
-    [
-      4,
+      3,
       "The Company's future performance depends in part on support from third-party software developers."
     ],
     [
-      4,
-      "Failure to obtain or create digital content that appeals to the Company's customers, or to make such content available on commercially reasonable terms, could have a material adverse impact on the Company's business, results of operations and financial condition."
-    ],
-    [
-      4,
-      "The Company's success depends largely on the talents and efforts of its team members, the continued service and availability of highly skilled employees, including key personnel, and the Company's ability to nurture its distinctive and inclusive culture."
-    ],
-    [
-      4,
+      3,
       "The Company depends on the performance of carriers, wholesalers, retailers and other resellers."
     ],
     [
-      4,
+      3,
       "The Company's business and reputation are impacted by information technology system failures and network disruptions."
     ],
     [
-      4,
-      "Losses or unauthorized access to or releases of confidential information, including personal information, could subject the Company to significant reputational, financial, legal and operational consequences."
-    ],
-    [
-      4,
-      "Investment in new business strategies and acquisitions could disrupt the Company's ongoing business, present risks not originally contemplated and materially adversely affect the Company's business, reputation, results of operations and financial condition."
-    ],
-    [
-      4,
+      3,
       "The Company's retail stores are subject to numerous risks and uncertainties."
     ],
     [
@@ -271,63 +219,115 @@
       "Legal and Regulatory Compliance Risks"
     ],
     [
-      4,
-      "The Company's business, results of operations and financial condition could be adversely impacted by unfavorable results of legal proceedings or government investigations."
-    ],
-    [
-      4,
-      "The Company is subject to complex and changing laws and regulations worldwide, which exposes the Company to potential liabilities, increased costs and other adverse effects on the Company's business."
-    ],
-    [
-      4,
-      "Expectations relating to environmental, social and governance considerations and related reporting obligations expose the Company to potential liabilities, increased costs, reputational harm, and other adverse effects on the Company's business."
-    ],
-    [
-      4,
-      "The technology industry, including, in some instances, the Company, is subject to intense media, political and regulatory scrutiny, which exposes the Company to increasing regulation, government investigations, legal actions and penalties."
-    ],
-    [
-      4,
-      "The Company's business is subject to a variety of U.S. and international laws, rules, policies and other obligations regarding data protection."
-    ],
-    [
       3,
       "Financial Risks"
     ],
     [
-      4,
+      3,
       "The Company expects its quarterly net sales and results of operations to fluctuate."
     ],
     [
-      4,
-      "The Company's financial performance is subject to risks associated with changes in the value of the U.S. dollar relative to local currencies."
-    ],
-    [
-      4,
+      3,
       "The Company is exposed to credit risk and fluctuations in the values of its investment portfolio."
-    ],
-    [
-      4,
-      "The Company is exposed to credit risk on its trade accounts receivable, vendor non-trade receivables and prepayments related to long-term supply agreements, and this risk is heightened during periods when economic conditions worsen."
-    ],
-    [
-      4,
-      "The Company is subject to changes in tax rates, the adoption of new U.S. or international tax legislation and exposure to additional tax liabilities."
     ],
     [
       3,
       "General Risks"
     ],
     [
-      4,
+      3,
       "The price of the Company's stock is subject to volatility."
+    ],
+    [
+      1,
+      "Item 1B. Unresolved Staff Comments"
+    ],
+    [
+      1,
+      "Item 1C. Cybersecurity"
+    ],
+    [
+      1,
+      "Item 2. Properties"
+    ],
+    [
+      1,
+      "Item 3. Legal Proceedings"
+    ],
+    [
+      1,
+      "Item 4. Mine Safety Disclosures"
+    ],
+    [
+      1,
+      "PART II"
+    ],
+    [
+      1,
+      "Item 5. Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities"
+    ],
+    [
+      3,
+      "Holders"
+    ],
+    [
+      3,
+      "Purchases of Equity Securities by the Issuer and Affiliated Purchasers"
+    ],
+    [
+      3,
+      "Company Stock Performance"
+    ],
+    [
+      1,
+      "Item 6. [Reserved]"
+    ],
+    [
+      1,
+      "Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations"
+    ],
+    [
+      3,
+      "Fiscal Period"
+    ],
+    [
+      3,
+      "Fiscal Year Highlights"
+    ],
+    [
+      3,
+      "Segment Operating Performance"
+    ],
+    [
+      3,
+      "Products and Services Performance"
+    ],
+    [
+      3,
+      "Gross Margin"
+    ],
+    [
+      3,
+      "Operating Expenses"
+    ],
+    [
+      3,
+      "Provision for Income Taxes"
+    ],
+    [
+      3,
+      "Liquidity and Capital Resources"
+    ],
+    [
+      3,
+      "Critical Accounting Estimates"
     ]
   ],
   "headings_by_level": {
     "1": 27,
     "2": 22,
-    "3": 118,
-    "4": 55
+    "3": 125,
+    "4": 27
   },
   "sha1_of_block_texts": "89c937dee387c1d74d4be218e820bcd5585a1086",
   "total_chars": 197911
