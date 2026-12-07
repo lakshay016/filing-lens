@@ -3,6 +3,8 @@ from __future__ import annotations
 import pytest
 
 from filinglens.parse.html import _NUMERIC_RE, Block, NotHtmlError, extract_blocks
+from filinglens.parse.items import Section, Segmentation
+from filinglens.parse.paragraphs import ParagraphRecord, build_paragraphs
 
 
 def blocks(body: str) -> list[Block]:
@@ -265,3 +267,88 @@ def test_dash_cells_are_values_and_keep_their_column() -> None:
         "Cash | $28,359 | \u2014 | \u2014 | $28,359",
         "Other | \u2014 | \u2014 | 4 | 5 | 6",
     ]
+
+
+# ---- risk-factor titles: paragraphs that also head what follows --------------------------------
+
+# 137 characters, longer than the plain heading limit.
+LONG_TITLE = (
+    "The Company's results could be adversely affected by changes in the value of the U.S. "
+    "dollar against the currencies of its major markets."
+)
+SHORT_TITLE = "The price of the Company's stock is subject to volatility."
+BODY = "The Company sells in many currencies, and movements in exchange rates affect results."
+BOLD = "font-weight:700"
+BOLD_ITALIC = "font-weight:700;font-style:italic"
+
+
+def _p(text: str, style: str) -> str:
+    return f'<p><span style="{style}">{text}</span></p>'
+
+
+def paragraphs(body: str) -> list[ParagraphRecord]:
+    out = blocks(body)
+    section = Section("1A", None, 0, len(out), 0, ())
+    return build_paragraphs(out, Segmentation((section,), "ok", {}))
+
+
+def test_long_title_is_a_paragraph_and_the_path_of_what_follows() -> None:
+    assert len(LONG_TITLE) == 137
+    out = paragraphs(
+        _p("Financial Risks", BOLD)
+        + _p(LONG_TITLE, BOLD_ITALIC)
+        + f"<p>{BODY}</p>"
+        + _p(SHORT_TITLE, BOLD_ITALIC)
+        + f"<p>{BODY}</p>"
+        + _p("General Risks", BOLD)
+        + f"<p>{BODY}</p>"
+    )
+    category = ("Financial Risks",)
+    assert [(p.text, p.heading_path) for p in out] == [
+        (LONG_TITLE, category),
+        (BODY, (*category, LONG_TITLE)),
+        (SHORT_TITLE, category),
+        (BODY, (*category, SHORT_TITLE)),
+        (BODY, ("General Risks",)),
+    ]
+
+
+def test_title_does_not_change_block_kind_or_level() -> None:
+    long, short = blocks(_p(LONG_TITLE, BOLD_ITALIC) + _p(SHORT_TITLE, BOLD_ITALIC))
+    assert (long.kind, long.level, long.is_title) == ("text", 0, True)
+    assert (short.kind, short.level, short.is_title) == ("heading", 3, True)
+    (tagged,) = blocks(f"<p><b><i>{LONG_TITLE}</i></b></p>")
+    assert tagged.is_title
+
+
+def test_short_text_before_a_title_is_not_glued_to_it() -> None:
+    out = paragraphs("<p>None.</p>" + _p(LONG_TITLE, BOLD_ITALIC) + f"<p>{BODY}</p>")
+    assert [p.text for p in out] == ["None.", LONG_TITLE, BODY]
+
+
+@pytest.mark.parametrize(
+    ("text", "style"),
+    [
+        (LONG_TITLE, ""),
+        (LONG_TITLE, BOLD),
+        (LONG_TITLE, "font-style:italic"),
+        (LONG_TITLE.removesuffix("."), BOLD_ITALIC),
+        (f"The first sentence ends here. {LONG_TITLE}", BOLD_ITALIC),
+        ("The Company " + "and " * 75 + "more.", BOLD_ITALIC),
+    ],
+    ids=["plain", "bold-only", "italic-only", "no-full-stop", "two-sentences", "over-300"],
+)
+def test_not_a_title_stays_text_and_opens_no_heading(text: str, style: str) -> None:
+    first, _ = blocks(_p(text, style) + f"<p>{BODY}</p>")
+    assert (first.kind, first.is_title) == ("text", False)
+    assert [p.heading_path for p in paragraphs(_p(text, style) + f"<p>{BODY}</p>")] == [(), ()]
+
+
+def test_short_bold_italic_without_full_stop_is_still_a_heading() -> None:
+    (b,) = blocks(_p("Business model competition", BOLD_ITALIC))
+    assert (b.kind, b.level, b.is_title) == ("heading", 3, False)
+
+
+def test_item_line_is_never_a_title() -> None:
+    (b,) = blocks(_p("Item 1B Unresolved Staff Comments.", BOLD_ITALIC))
+    assert (b.kind, b.level, b.is_title) == ("heading", 1, False)

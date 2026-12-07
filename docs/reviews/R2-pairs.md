@@ -191,3 +191,68 @@ stored Exxon paragraphs are also identical in item, seq, exact hash and heading 
 **Pages** (frozen comparison code; Apple and Microsoft stdout discarded, content not read):
 `data/r2/msft-1a.html` 159,899 bytes, `data/r2/apple-1a.html` 164,646 bytes,
 `data/demo/index.html` 145,672 bytes. `grep -c "<script"` prints 0 for each.
+
+## Long risk titles (parser v5)
+
+Written 2026-12-07 by the implementing agent (brief `docs/briefs/R2-risk-title-headings.md`,
+revised by the lead's review of PR #18).
+
+**Rule.** A block of at most 300 characters that is entirely bold and italic and is one
+sentence ending in a full stop is a risk title (`parse/html.py`, `Block.is_title`). It is
+stored as a paragraph under its category and is also the heading of the paragraphs after
+it (`parse/paragraphs.py`): `Financial Risks / <title>`. Block kinds and levels are as in
+v4, so Item segmentation is unchanged.
+
+**Two earlier forms were dropped.** "Entirely bold" (the brief) would have turned Exxon
+signature-page sentences and a table column label into headings. Titles as headings only
+(commit `c787d13`) removed them from comparison, so reworded or removed titles no longer
+showed as changes.
+
+**Paragraphs**, all stored filings, v4 → v5. Every v4 paragraph is present with the same
+item, text and exact hash, in the same order. The added ones are short titles that were
+only headings in v4.
+
+| Filing | Paragraphs | Item 1A | Added | Heading-path changes |
+|---|---|---|---:|---|
+| Apple FY2022 | 462 → 468 | 107 → 113 | 6 | 89, all Item 1A |
+| Apple FY2023 | 439 → 446 | 100 → 107 | 7 | 83, all Item 1A |
+| Microsoft FY2022 / FY2023 | 848 / 814 | 92 / 82 | 0 | 0 |
+| Exxon FY2021 / FY2022 / FY2023 | 778 / 779 / 787 | 40 / 38 / 39 | 0 | 0 |
+
+**Extraction check** (four R2 accessions, Item 1A, script as in v4): all PASS, heading check
+included, 0 unexplained. Apple 113/113 and 107/107 paragraphs in order, 99.28% and 99.31%
+coverage; Microsoft 92/92 and 82/82, 99.37% each.
+
+**`fl compare`**, FY2022 → FY2023:
+
+| | Unchanged | Standalone additions / removals | Changed groups (earlier / later) |
+|---|---:|---|---|
+| Apple v4 | 64 | 0 / 0 | 23 (43 / 36) |
+| Apple v5 | 70 | 0 / 0 | 24 (43 / 37) |
+| Microsoft v4 and v5 | 40 | 0 / 0 | 11 (52 / 42) |
+
+Exxon counts are also unchanged. Apple gains 6 unchanged short titles and one later
+paragraph, the reworded retail stores title, in a changed group.
+
+**Title changes on `data/r2/v5/apple-1a.html`.** All are in neutral changed groups, with no
+word-level marking.
+
+| Title | Paragraphs | Group |
+|---|---|---|
+| COVID-19 (FY2022 only) | old ¶9 | 8 earlier / 3 later |
+| Retail stores (reworded) | old ¶72, new ¶67 | 3 earlier / 2 later |
+| Environmental, social and governance (reworded) | old ¶85, new ¶79 | 4 earlier / 4 later |
+
+**FX hint.** The paragraph starting "The Company's primary exposure to movements in foreign
+exchange rates" (new ¶95) is under the U.S.-dollar title. The v4 page named "The Company
+expects its quarterly net sales and results of operations to fluctuate."
+
+Pages: `data/r2/v5/{apple,msft,xom}-1a.html` (gitignored). The `data/r2/*.html` baseline
+hashes were the same before and after.
+
+**Known limitations**
+
+- Heading paths keep 200 characters (`HEADING_MAX_CHARS`), so Apple's longer titles are cut
+  in the label and the source hint. The title paragraph itself is complete.
+- Microsoft's run-in titles (a bold lead sentence inside a body paragraph) are not titles.
+  Neither are its two bold, non-italic titles over 120 characters in each filing.

@@ -26,6 +26,8 @@ class Block:
     level: int = 0  # headings only: 1 Item/Part line, 2 all-caps, 3 bold, 4 underline only
     is_list_item: bool = False
     caption: str | None = None  # tables only
+    # A risk-factor title, whatever its ``kind``: a paragraph that also heads what follows.
+    is_title: bool = False
 
 
 class NotHtmlError(ValueError):
@@ -38,6 +40,7 @@ _BLOCK_TAGS = frozenset(
 )
 _HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 _BOLD_TAGS = frozenset({"b", "strong"})
+_ITALIC_TAGS = frozenset({"i", "em"})
 _DROP_TAGS = frozenset({"script", "style", "head", "title", "ix:header"})
 
 _HTML_SNIFF_RE = re.compile(r"<(html|body|div|p)[\s>/]", re.IGNORECASE)
@@ -57,6 +60,10 @@ _FURNITURE_PHRASES = frozenset({"table of contents", "index", "back to top"})
 _REPEAT_MAX_LEN = 80
 _REPEAT_MIN_COUNT = 5
 _HEADING_MAX_LEN = 120
+_TITLE_MAX_LEN = 300  # Apple's longest risk-factor title is 263
+# A sentence end followed by the start of another; a single capital before the stop ("U.S.")
+# is an abbreviation, not an end.
+_SENTENCE_BREAK_RE = re.compile(r"""(?<!\b[A-Z])[.!?]["')\]]*\s+["'(\[]*[A-Z]""")
 _CAPTION_MAX_LEN = 200
 _SNIFF_CHARS = 20_000
 
@@ -232,35 +239,41 @@ class _Raw:
     underline: bool = False
     from_li: bool = False
     from_h: bool = False
+    italic: bool = False
 
 
-def _fmt(el: etree._Element, bold: bool, under: bool) -> tuple[bool, bool]:
+def _fmt(el: etree._Element, bold: bool, under: bool, italic: bool) -> tuple[bool, bool, bool]:
     tag = _tag(el)
     if tag in _BOLD_TAGS:
         bold = True
     elif tag == "u":
         under = True
+    elif tag in _ITALIC_TAGS:
+        italic = True
     decls = _style_decls(el)
+    slant = decls.get("font-style")
+    if slant is not None:
+        italic = slant in ("italic", "oblique")
     weight = decls.get("font-weight")
     if weight is not None:
         bold = weight in ("bold", "bolder") or (weight.isdigit() and int(weight) >= 600)
     for name, value in decls.items():
         if name.startswith("text-decoration") and "underline" in value:
             under = True
-    return bold, under
+    return bold, under, italic
 
 
 class _Walker:
     def __init__(self) -> None:
         self.blocks: list[_Raw] = []
-        self._chunks: list[tuple[str, bool, bool]] = []
+        self._chunks: list[tuple[str, bool, bool, bool]] = []
         self._line = 0
         self._has_text = False
         self._br = 0
         self._li = 0
         self._h = 0
 
-    def _add(self, text: str | None, bold: bool, under: bool, line: int) -> None:
+    def _add(self, text: str | None, bold: bool, under: bool, italic: bool, line: int) -> None:
         if not text:
             return
         if text.strip():
@@ -268,7 +281,7 @@ class _Walker:
                 self._line = line
                 self._has_text = True
             self._br = 0
-        self._chunks.append((text, bold, under))
+        self._chunks.append((text, bold, under, italic))
 
     def flush(self) -> None:
         chunks, self._chunks = self._chunks, []
@@ -276,56 +289,57 @@ class _Walker:
         self._br = 0
         if not has_text:
             return
-        bold = under = True
-        for text, b, u in chunks:
+        bold = under = italic = True
+        for text, b, u, i in chunks:
             if text.strip():
                 bold = bold and b
                 under = under and u
+                italic = italic and i
         self.blocks.append(
-            _Raw(False, "".join(t for t, _, _ in chunks), self._line, bold, under,
-                 self._li > 0, self._h > 0)
+            _Raw(False, "".join(t for t, _, _, _ in chunks), self._line, bold, under,
+                 self._li > 0, self._h > 0, italic)
         )  # fmt: skip
 
-    def walk_children(self, el: etree._Element, bold: bool, under: bool) -> None:
+    def walk_children(self, el: etree._Element, bold: bool, under: bool, italic: bool) -> None:
         line = _line(el)
-        self._add(el.text, bold, under, line)
+        self._add(el.text, bold, under, italic, line)
         for child in el:
-            self.walk(child, bold, under)
-            self._add(child.tail, bold, under, line)
+            self.walk(child, bold, under, italic)
+            self._add(child.tail, bold, under, italic, line)
 
-    def walk(self, el: etree._Element, bold: bool, under: bool) -> None:
+    def walk(self, el: etree._Element, bold: bool, under: bool, italic: bool) -> None:
         tag = _tag(el)
         if tag == "br":
             self._br += 1
             if self._br >= 2:
                 self.flush()
             else:
-                self._chunks.append((" ", bold, under))
+                self._chunks.append((" ", bold, under, italic))
             return
-        bold, under = _fmt(el, bold, under)
+        bold, under, italic = _fmt(el, bold, under, italic)
         if tag == "table":
-            self._table(el, bold, under)
+            self._table(el, bold, under, italic)
         elif tag in _BLOCK_TAGS:
             self.flush()
             li = tag == "li"
             h = tag in _HEADING_TAGS
             self._li += li
             self._h += h
-            self.walk_children(el, bold, under)
+            self.walk_children(el, bold, under, italic)
             self.flush()
             self._li -= li
             self._h -= h
         else:
-            self.walk_children(el, bold, under)
+            self.walk_children(el, bold, under, italic)
 
-    def _table(self, el: etree._Element, bold: bool, under: bool) -> None:
+    def _table(self, el: etree._Element, bold: bool, under: bool, italic: bool) -> None:
         self.flush()
         if el.find(".//table") is None:  # innermost tables only; others are layout
             rendered = _render_data_table(_table_rows(el))
             if rendered is not None:
                 self.blocks.append(_Raw(True, rendered, _line(el)))
                 return
-        self.walk_children(el, bold, under)
+        self.walk_children(el, bold, under, italic)
         self.flush()
 
 
@@ -345,7 +359,7 @@ def _merge_lone_bullets(raws: list[_Raw]) -> list[_Raw]:
             if not raw.is_table:
                 raw = _Raw(
                     False, f"{pending.text} {raw.text}", pending.line, raw.bold, raw.underline,
-                    True, raw.from_h,
+                    True, raw.from_h, raw.italic,
                 )  # fmt: skip
             else:
                 out.append(pending)
@@ -384,6 +398,21 @@ def _remove_furniture(items: list[tuple[_Raw, bool]]) -> list[tuple[_Raw, bool]]
     return kept
 
 
+def _is_title(raw: _Raw, is_list: bool) -> bool:
+    """One bold italic sentence ending in a full stop. Item and Part lines never are."""
+    text = raw.text
+    return (
+        raw.bold
+        and raw.italic
+        and not is_list
+        and len(text) <= _TITLE_MAX_LEN
+        and text.endswith(".")
+        and any(c.isalpha() for c in text)
+        and _SENTENCE_BREAK_RE.search(text) is None
+        and _HEADING_ITEM_RE.match(text) is None
+    )
+
+
 def _classify(raw: _Raw, is_list: bool) -> tuple[BlockKind, int]:
     text = raw.text
     if len(text) > _HEADING_MAX_LEN or not any(c.isalpha() for c in text) or is_list:
@@ -408,7 +437,7 @@ def extract_blocks(document: bytes | str) -> list[Block]:
     _remove_dropped(root)
     walker = _Walker()
     body = root.find(".//body")
-    walker.walk_children(body if body is not None else root, False, False)
+    walker.walk_children(body if body is not None else root, False, False, False)
     walker.flush()
 
     cleaned: list[_Raw] = []
@@ -439,5 +468,6 @@ def extract_blocks(document: bytes | str) -> list[Block]:
             blocks.append(Block("table", raw.text, raw.line, caption=caption))
         else:
             kind, level = _classify(raw, is_list)
-            blocks.append(Block(kind, raw.text, raw.line, level, is_list))
+            title = _is_title(raw, is_list)
+            blocks.append(Block(kind, raw.text, raw.line, level, is_list, is_title=title))
     return blocks
