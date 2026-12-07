@@ -4,12 +4,10 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** R2 agent pilot scored (2026-12-03, `docs/reviews/R2-pilot.md`). Agent
-  page reader recovered all 20 items of an agent reference list (Apple 8, Microsoft 12), with
-  0 unsupported claims. Verified defect: long Apple risk titles (>120 chars) are not headings,
-  so the page's "In the SEC original, under …" hint names the wrong risk factor. Next: brief
-  `docs/briefs/R2-risk-title-headings.md` (parser v5), then the R5 retrieval experiment.
-  Human reading time and usefulness remain unmeasured.
+- **Current task:** parser v5 (long bold italic risk titles are headings) is in a pull request
+  awaiting review (2026-12-07, `docs/reviews/R2-pairs.md`). Open point for the lead: headings
+  are not compared, so a reworded or removed title no longer counts as a change. Then the R5
+  retrieval experiment. Human reading time and usefulness remain unmeasured.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
 - **Lead:** Opus 5.5 from 2026-11-17.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
@@ -47,6 +45,14 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-07 — parser v5: long risk titles as headings
+- A bold italic one-sentence title ending in a full stop may be a heading up to 300
+  characters. Narrower than the brief, which also caught Exxon body text (SPEC §16).
+- 23 and 21 Apple titles became headings; other paragraph text and hashes unchanged; no
+  change in Microsoft or Exxon. The Apple FX hint now names the U.S.-dollar title.
+- All four extraction checks pass with 0 unexplained, after a fix to the check script for
+  headings stored cut at 200 characters. 340 tests pass, 0 skipped; ruff and mypy clean.
 
 ### 2026-12-03 — R2 agent-run technical pilot scored
 - Protocol frozen first (`132412c`). Two fresh Sonnet 5.5 sessions (High requested, not
