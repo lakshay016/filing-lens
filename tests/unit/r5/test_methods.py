@@ -325,3 +325,33 @@ def test_final_order_does_not_depend_on_selection_order() -> None:
 def test_method_names_are_constants_used_in_traces() -> None:
     assert run_baseline([]).to_trace()["method"] == BASELINE
     assert run_history([], LinkIndex([]), AAPL, (2021,)).to_trace()["method"] == HISTORY
+
+
+def test_seed_too_long_for_the_budget_is_skipped_but_its_chain_is_still_offered() -> None:
+    long_seed = "supplier outage " + words(48, "pad")  # 50 words, matches the query
+    passages = corpus(
+        {
+            ("AAPL", 2021): ["intro", "supplier disruption could harm", "outro"],
+            ("AAPL", 2022): ["intro", long_seed, "outro"],
+        }
+    )
+    years = (2021, 2022)
+    ranking = lexical.rank(
+        lexical.Bm25Index(passages), "outage", lexical.candidates(passages, AAPL, years)
+    )
+    assert [(r.passage.fiscal_year, r.passage.n) for r in ranking] == [(2022, 2)]
+    result = run_history(ranking, LinkIndex(passages), AAPL, years, budget=20)
+    # chains are walked in year order: FY2021 takes 4 words, leaving 16 for the 50-word seed ...
+    assert [(s.fiscal_year, s.n, s.words, s.remaining) for s in result.skipped] == [
+        (2022, 2, 50, 16)
+    ]
+    # ... while its linked FY2021 paragraph (4 words) is still offered and selected
+    assert [(p.fiscal_year, p.n) for p in result.passages] == [(2021, 2)]
+    assert result.words_used == 4 and result.unused == 16
+    members = result.to_trace()["chains"][0]["members"]
+    assert [(m["fiscal_year"], m["link"], m["outcome"]) for m in members] == [
+        (2021, "replaced_1to1", "selected"),
+        (2022, "seed", "skipped_too_long"),
+    ]
+    # the baseline cannot show anything for this question under this budget
+    assert run_baseline(ranking, budget=20).passages == []

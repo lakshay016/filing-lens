@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import importlib
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
 import typer
 
@@ -15,6 +14,7 @@ from filinglens.r5.audit import audit_packets
 from filinglens.r5.corpus import CorpusError, build_snapshot, write_snapshot
 from filinglens.r5.questions import QuestionError
 from filinglens.r5.run import RunError, execute, prepare
+from filinglens.r5.score import ScoreError, check_sheet, format_summary, freeze_sheet, score_run
 
 app = typer.Typer(no_args_is_help=True, help="R5 retrieval experiment.")
 
@@ -36,14 +36,6 @@ def _existing_run(run_id: str) -> tuple[Path, Path]:
         typer.echo(f"error: no packet folder for run {run_id}: {packet_dir}", err=True)
         raise typer.Exit(2)
     return packet_dir, private_dir
-
-
-def _score_module() -> Any:
-    try:
-        return importlib.import_module("filinglens.r5.score")
-    except ImportError as exc:
-        typer.echo(f"error: scoring module not available: {exc}", err=True)
-        raise typer.Exit(2) from exc
 
 
 @app.command("snapshot")
@@ -128,14 +120,37 @@ def audit(run: RunOpt) -> None:
     typer.echo("audit passed")
 
 
+@app.command("check-sheet")
+def check_sheet_cmd(run: RunOpt) -> None:
+    """List invalid and blank cells of the scoring sheet (read-only; the key is not read)."""
+    packet_dir, _ = _existing_run(run)
+    try:
+        check = check_sheet(packet_dir / packets.SHEET_NAME)
+    except ScoreError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    for line in check.lines():
+        typer.echo(line)
+    if not check.ok:
+        typer.echo(f"{len(check.invalid)} invalid, {len(check.blank)} blank cell(s)")
+        raise typer.Exit(1)
+    typer.echo("sheet is complete")
+
+
 @app.command("freeze")
-def freeze(run: RunOpt) -> None:
+def freeze(
+    run: RunOpt,
+    allow_incomplete: Annotated[
+        bool, typer.Option("--allow-incomplete", help="Freeze even with blank cells.")
+    ] = False,
+) -> None:
     """Record the SHA-256 of the completed scoring sheet."""
     packet_dir, private_dir = _existing_run(run)
-    mod = _score_module()
     try:
-        digest = mod.freeze_sheet(packet_dir / packets.SHEET_NAME, private_dir)
-    except getattr(mod, "ScoreError", ValueError) as exc:
+        digest = freeze_sheet(
+            packet_dir / packets.SHEET_NAME, private_dir, allow_incomplete=allow_incomplete
+        )
+    except ScoreError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from exc
     typer.echo(f"froze {packets.SHEET_NAME} for {run}: sha256 {digest}")
@@ -145,10 +160,9 @@ def freeze(run: RunOpt) -> None:
 def score(run: RunOpt) -> None:
     """Join the frozen sheet with the key and print the summary."""
     packet_dir, private_dir = _existing_run(run)
-    mod = _score_module()
     try:
-        summary = mod.score_run(packet_dir / packets.SHEET_NAME, private_dir)
-    except getattr(mod, "ScoreError", ValueError) as exc:
+        summary = score_run(packet_dir / packets.SHEET_NAME, private_dir)
+    except ScoreError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(1) from exc
-    typer.echo(mod.format_summary(summary))
+    typer.echo(format_summary(summary))

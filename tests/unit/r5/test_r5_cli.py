@@ -1,8 +1,7 @@
 from __future__ import annotations
 
+import csv
 import re
-import sys
-import types
 from pathlib import Path
 
 import pytest
@@ -88,59 +87,64 @@ def test_unknown_run_and_bad_inputs_exit_2(env: tuple[Path, Path, Path], tmp_pat
     assert code == 2
 
 
-def make_fake_score(calls: list[tuple[str, Path, Path]]) -> types.ModuleType:
-    mod = types.ModuleType("filinglens.r5.score")
-
-    class ScoreError(Exception):
-        pass
-
-    def freeze_sheet(sheet_path: Path, private_dir: Path) -> str:
-        calls.append(("freeze", sheet_path, private_dir))
-        return "ab" * 32
-
-    def score_run(sheet_path: Path, private_dir: Path) -> str:
-        calls.append(("score", sheet_path, private_dir))
-        if not (private_dir / "key.json").is_file():
-            raise ScoreError("no key")
-        return "SUMMARY-OBJECT"
-
-    mod.ScoreError = ScoreError  # type: ignore[attr-defined]
-    mod.freeze_sheet = freeze_sheet  # type: ignore[attr-defined]
-    mod.score_run = score_run  # type: ignore[attr-defined]
-    mod.format_summary = lambda s: f"formatted {s}"  # type: ignore[attr-defined]
-    return mod
+def run_id_of(out: str) -> str:
+    match = re.search(r"run (r5-\d{8}T\d{6}):", out)
+    assert match, out
+    return match.group(1)
 
 
-def test_freeze_and_score_call_the_score_module(
-    env: tuple[Path, Path, Path], monkeypatch: pytest.MonkeyPatch
+def fill_sheet(sheet: Path, sufficiency: str = "partial", wrong_year: str = "n") -> None:
+    rows = list(csv.reader(sheet.open(encoding="utf-8")))
+    for row in rows[1:]:
+        row[2], row[4] = sufficiency, wrong_year
+    with sheet.open("w", newline="", encoding="utf-8") as fh:
+        csv.writer(fh, lineterminator="\n").writerows(rows)
+
+
+def test_check_sheet_freeze_and_score_round_trip(env: tuple[Path, Path, Path]) -> None:
+    data, questions, snap = env
+    _, out = invoke("run", "--questions", str(questions), "--snapshot", str(snap), "--seed", "1")
+    run_id = run_id_of(out)
+    sheet = data / "r5" / "packets" / run_id / "scoring_sheet.csv"
+
+    # blank sheet: check-sheet lists every blank cell and exits 1; freeze refuses
+    code, out = invoke("check-sheet", "--run", run_id)
+    assert code == 1 and "blank: line 2 (q01 A): sufficiency" in out and "20 blank" in out
+    code, out = invoke("freeze", "--run", run_id)
+    assert code == 1 and "allow-incomplete" in out and "q01 A): sufficiency" in out
+    assert not (data / "r5" / "private" / run_id / "sheet.frozen").exists()
+
+    # a typo is refused even with the flag
+    fill_sheet(sheet)
+    sheet.write_text(sheet.read_text().replace("q01,A,partial", "q01,A,partail", 1))
+    code, out = invoke("check-sheet", "--run", run_id)
+    assert code == 1 and "invalid" in out and "partail" in out
+    assert invoke("freeze", "--run", run_id, "--allow-incomplete")[0] == 1
+
+    fill_sheet(sheet)
+    code, out = invoke("check-sheet", "--run", run_id)
+    assert code == 0 and "sheet is complete" in out
+    code, out = invoke("freeze", "--run", run_id)
+    assert code == 0 and "sha256" in out
+    code, out = invoke("score", "--run", run_id)
+    assert code == 0 and "Questions scored: 5 of 5" in out and "blank wrong_year: 0" in out
+
+    # changing the sheet after the freeze is caught
+    fill_sheet(sheet, "sufficient")
+    code, out = invoke("score", "--run", run_id)
+    assert code == 1 and "changed since it was frozen" in out
+    assert invoke("freeze", "--run", run_id)[0] == 1
+
+
+def test_freeze_allow_incomplete_then_score_reports_blanks(
+    env: tuple[Path, Path, Path],
 ) -> None:
     data, questions, snap = env
     _, out = invoke("run", "--questions", str(questions), "--snapshot", str(snap), "--seed", "1")
-    run_id = re.search(r"run (r5-\d{8}T\d{6}):", out).group(1)  # type: ignore[union-attr]
-    calls: list[tuple[str, Path, Path]] = []
-    monkeypatch.setitem(sys.modules, "filinglens.r5.score", make_fake_score(calls))
-
-    code, out = invoke("freeze", "--run", run_id)
-    assert code == 0 and ("ab" * 32) in out
+    run_id = run_id_of(out)
+    sheet = data / "r5" / "packets" / run_id / "scoring_sheet.csv"
+    fill_sheet(sheet, wrong_year="")
+    code, out = invoke("freeze", "--run", run_id, "--allow-incomplete")
+    assert code == 0, out
     code, out = invoke("score", "--run", run_id)
-    assert code == 0 and "formatted SUMMARY-OBJECT" in out
-    packet_dir = data / "r5" / "packets" / run_id
-    private_dir = data / "r5" / "private" / run_id
-    assert calls == [
-        ("freeze", packet_dir / "scoring_sheet.csv", private_dir),
-        ("score", packet_dir / "scoring_sheet.csv", private_dir),
-    ]
-    (private_dir / "key.json").unlink()
-    code, out = invoke("score", "--run", run_id)
-    assert code == 1 and "no key" in out
-
-
-def test_missing_score_module_is_a_clean_error(
-    env: tuple[Path, Path, Path], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _data, questions, snap = env
-    _, out = invoke("run", "--questions", str(questions), "--snapshot", str(snap), "--seed", "1")
-    run_id = re.search(r"run (r5-\d{8}T\d{6}):", out).group(1)  # type: ignore[union-attr]
-    monkeypatch.setitem(sys.modules, "filinglens.r5.score", None)
-    code, out = invoke("freeze", "--run", run_id)
-    assert code == 2 and "scoring module not available" in out
+    assert code == 0 and "blank wrong_year: 5" in out
