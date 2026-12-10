@@ -42,7 +42,9 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for accep
 - [ ] R3 Choose broader dev/test company sets and run the coverage task 1.6 and the applicable parts of 1.7–1.10. [you] Produce blind gold alignments. Review dev results before freeze, then score the 1.11 test set once.
 - [ ] R4 Add Item 7, deterministic ranking and numeric evidence. Evaluate all displayed alerts, must-see recovery and reading time on unseen companies. [you] Arrange independent human judgments.
 - [ ] Review digest results and publish the first portfolio release with measured limitations.
-- [ ] R5 If selected, test paragraph history against period-filtered search. Review paired results before extending Q&A.
+- [ ] R5 (brought forward, retrieval only): paragraph history vs fiscal-year-filtered search (author brief docs/briefs/R5-overnight.md; lead notes docs/OVERNIGHT.md).
+  - [ ] [you] Write 10–15 questions in `docs/briefs/R5-questions.md`.
+  - [ ] [you] Judge the blind A/B packets in `data/r5/packets/`.
 
 ## Deferred work
 

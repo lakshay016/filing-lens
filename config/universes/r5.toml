@@ -1,0 +1,8 @@
+name = "r5"
+forms = ["10-K"]
+fiscal_year_min = 2021
+fiscal_year_max = 2023
+store_raw = true
+tickers = []
+# Apple Inc., Microsoft Corp (author decision 2026-12-10: AAPL and MSFT only).
+ciks = [320193, 789019]
