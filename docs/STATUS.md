@@ -4,9 +4,9 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** parser v5 (risk titles are compared paragraphs and also headings) is in
-  PR #18 awaiting review (2026-12-07, `docs/reviews/R2-pairs.md`). Then the R5 retrieval
-  experiment. Human reading time and usefulness remain unmeasured.
+- **Current task:** R5 retrieval experiment (2026-12-10). Harness implemented and reviewed;
+  next the 12 blind A/B packets, then the author's judgments. Human reading time and
+  usefulness remain unmeasured.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
 - **Lead:** Opus 5.5 from 2026-11-17.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
