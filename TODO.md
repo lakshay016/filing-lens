@@ -43,8 +43,11 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for accep
 - [ ] R4 Add Item 7, deterministic ranking and numeric evidence. Evaluate all displayed alerts, must-see recovery and reading time on unseen companies. [you] Arrange independent human judgments.
 - [ ] Review digest results and publish the first portfolio release with measured limitations.
 - [ ] R5 (brought forward, retrieval only): paragraph history vs fiscal-year-filtered search (author brief docs/briefs/R5-overnight.md; lead notes docs/OVERNIGHT.md).
-  - [ ] [you] Write 10–15 questions in `docs/briefs/R5-questions.md`.
-  - [ ] [you] Judge the blind A/B packets in `data/r5/packets/`.
+  - [x] Questions in `docs/briefs/R5-questions.md` (12; drafted by Codex at the author's request, agent-authored, before any retrieval output).
+  - [x] Six Item 1A source checks at parser v5 (FY2021 parsed 2026-12-10; all PASS, 0 unexplained).
+  - [x] Frozen design `docs/briefs/R5-design.md`; harness `fl r5` (snapshot, run, audit, freeze, score) with synthetic tests.
+  - [ ] Generate the 12 blind packets from the merged harness (lead).
+  - [ ] [you] Judge the blind A/B packets in `data/r5/packets/<run_id>/`, then `fl r5 freeze` before the key is opened.
 
 ## Deferred work
 
