@@ -133,7 +133,8 @@ def execute(
     run_id = f"r5-{stamp:%Y%m%dT%H%M%S}"
     packet_dir = out_root / "packets" / run_id
     private_dir = out_root / "private" / run_id
-    if packet_dir.exists() or private_dir.exists():
+    staging = packet_dir.with_name(f".{run_id}.tmp")
+    if packet_dir.exists() or private_dir.exists() or staging.exists():
         raise RunError(f"run {run_id} already exists; refusing to overwrite")
 
     passages = prep.snapshot.passages
@@ -142,7 +143,7 @@ def execute(
     companies = {p.cik: f"{p.company} ({p.ticker})" for p in passages}
     key = assign_sides([q.id for q in prep.ready], seed)
 
-    files: dict[str, str] = {}
+    texts: dict[str, str] = {}  # packet file name -> text, written only after the private files
     traces: dict[str, str] = {}
     identical: list[str] = []
     empty_sides: list[tuple[str, str]] = []
@@ -157,7 +158,7 @@ def execute(
         sides = key[q.id]
         side_passages = {side: results[method].passages for side, method in sides.items()}
         text = packets.render_packet(q, companies[q.cik], side_passages["A"], side_passages["B"])
-        files[f"{q.id}.md"] = _sha256(_write(packet_dir / f"{q.id}.md", text))
+        texts[f"{q.id}.md"] = text
         same = _keys(side_passages["A"]) == _keys(side_passages["B"])
         if same:
             identical.append(q.id)
@@ -191,29 +192,23 @@ def execute(
         }
         traces[q.id] = _dumps(trace)
 
-    files[packets.SHEET_NAME] = _sha256(
-        _write(packet_dir / packets.SHEET_NAME, packets.render_sheet([q.id for q in prep.ready]))
-    )
-    files[packets.README_NAME] = _sha256(
-        _write(packet_dir / packets.README_NAME, packets.render_readme())
-    )
+    texts[packets.SHEET_NAME] = packets.render_sheet([q.id for q in prep.ready])
+    texts[packets.README_NAME] = packets.render_readme()
+    files = {name: _sha256(text.encode("utf-8")) for name, text in texts.items()}
 
-    _write(private_dir / "key.json", _dumps(key))
-    for qid, trace_text in traces.items():
-        _write(private_dir / "traces" / f"{qid}.json", trace_text)
     manifest = {
         "run_id": run_id,
         "created_utc": stamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seed": seed,
         "code_revision": code_revision(),
         "questions": {
-            "path": str(prep.questions_path),
+            "path": str(prep.questions_path.resolve()),
             "sha256": prep.questions_sha256,
             "ran": sorted(q.id for q in prep.ready),
             "held": [{"id": qid, "reason": reason} for qid, reason in prep.held],
         },
         "snapshot": {
-            "path": str(prep.snapshot.path) if prep.snapshot.path else None,
+            "path": str(prep.snapshot.path.resolve()) if prep.snapshot.path else None,
             "id": prep.snapshot.snapshot_id,
             "sha256": prep.snapshot.sha256,
             "paragraphs": len(passages),
@@ -230,7 +225,14 @@ def execute(
         "empty_evidence": empty_by_method,
         "packet_files_sha256": files,
     }
+    # Private files first, packets last: a crash can never leave packets without their key.
+    _write(private_dir / "key.json", _dumps(key))
+    for qid, trace_text in traces.items():
+        _write(private_dir / "traces" / f"{qid}.json", trace_text)
     _write(private_dir / "manifest.json", _dumps(manifest))
+    for name, text in texts.items():
+        _write(staging / name, text)
+    staging.rename(packet_dir)
     return RunSummary(
         run_id, packet_dir, private_dir, len(prep.ready), prep.held, identical, empty_sides, files
     )

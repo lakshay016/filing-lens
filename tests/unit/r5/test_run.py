@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from filinglens.r5 import packets
+from filinglens.r5 import run as run_module
 from filinglens.r5.audit import audit_packets
 from filinglens.r5.corpus import write_snapshot
 from filinglens.r5.methods import BASELINE, BUDGET_WORDS, HISTORY
@@ -233,3 +234,50 @@ def test_history_differs_from_baseline_on_multi_year_questions(
     assert any(s["via"] == "chain" for s in hist["selected"])
     assert trace["ranking"][0]["rank"] == 1
     assert packets.SHEET_NAME not in trace  # traces never leak into packets, and vice versa
+
+
+def test_private_files_are_written_before_any_packet(
+    world: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    written: list[Path] = []
+    real_write = run_module._write
+
+    def recording(path: Path, text: str) -> bytes:
+        written.append(path)
+        return real_write(path, text)
+
+    monkeypatch.setattr(run_module, "_write", recording)
+    _, summary = make_run(world, tmp_path / "r5")
+    private = [i for i, p in enumerate(written) if summary.private_dir in p.parents]
+    packet = [
+        i for i, p in enumerate(written) if p.name != "key.json" and p.suffix in {".md", ".csv"}
+    ]
+    assert private and packet and max(private) < min(packet)
+    assert written[0].name == "key.json"
+    assert written[max(private)].name == "manifest.json"
+
+
+def test_crash_while_writing_packets_never_leaves_packets_without_a_key(
+    world: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    prep = prepare(*world)
+    root = tmp_path / "r5"
+
+    def boom(self: Path, target: Path) -> Path:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(Path, "rename", boom)
+    with pytest.raises(OSError, match="disk full"):
+        execute(prep, root, seed=1, now=T0)
+    run_id = "r5-20261211T060000"
+    assert (root / "private" / run_id / "key.json").is_file()
+    assert (root / "private" / run_id / "manifest.json").is_file()
+    assert not (root / "packets" / run_id).exists()  # only a hidden staging folder remains
+    assert all(p.name.startswith(".") for p in (root / "packets").iterdir())
+
+
+def test_manifest_records_absolute_input_paths(world: tuple[Path, Path], tmp_path: Path) -> None:
+    _, summary = make_run(world, tmp_path / "r5")
+    manifest = json.loads((summary.private_dir / "manifest.json").read_text())
+    assert Path(manifest["snapshot"]["path"]).is_absolute()
+    assert Path(manifest["questions"]["path"]).is_absolute()
