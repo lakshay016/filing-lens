@@ -42,7 +42,12 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for accep
 - [ ] R3 Choose broader dev/test company sets and run the coverage task 1.6 and the applicable parts of 1.7–1.10. [you] Produce blind gold alignments. Review dev results before freeze, then score the 1.11 test set once.
 - [ ] R4 Add Item 7, deterministic ranking and numeric evidence. Evaluate all displayed alerts, must-see recovery and reading time on unseen companies. [you] Arrange independent human judgments.
 - [ ] Review digest results and publish the first portfolio release with measured limitations.
-- [ ] R5 If selected, test paragraph history against period-filtered search. Review paired results before extending Q&A.
+- [ ] R5 (brought forward, retrieval only): paragraph history vs fiscal-year-filtered search (author brief docs/briefs/R5-overnight.md; lead notes docs/OVERNIGHT.md).
+  - [x] Questions in `docs/briefs/R5-questions.md` (12; drafted by Codex at the author's request, agent-authored, before any retrieval output).
+  - [x] Six Item 1A source checks at parser v5 (FY2021 parsed 2026-12-10; all PASS, 0 unexplained).
+  - [x] Frozen design `docs/briefs/R5-design.md`; harness `fl r5` (snapshot, run, audit, freeze, score) with synthetic tests.
+  - [ ] Generate the 12 blind packets from the merged harness (lead).
+  - [ ] [you] Judge the blind A/B packets in `data/r5/packets/<run_id>/`, then `fl r5 freeze` before the key is opened.
 
 ## Deferred work
 

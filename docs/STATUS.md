@@ -4,9 +4,9 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** parser v5 (risk titles are compared paragraphs and also headings) is in
-  PR #18 awaiting review (2026-12-07, `docs/reviews/R2-pairs.md`). Then the R5 retrieval
-  experiment. Human reading time and usefulness remain unmeasured.
+- **Current task:** R5 retrieval experiment (2026-12-10). Harness implemented and reviewed;
+  next the 12 blind A/B packets, then the author's judgments. Human reading time and
+  usefulness remain unmeasured.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
 - **Lead:** Opus 5.5 from 2026-11-17.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
@@ -44,6 +44,21 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-10 — R5 retrieval harness (overnight)
+- FY2021 Apple and Microsoft filings parsed at parser v5. Item 1A extraction checks, all PASS with
+  0 unexplained: AAPL 0000320193-21-000105 110/110 99.29%, -22-000108 113/113 99.28%,
+  -23-000106 107/107 99.31%; MSFT 0001564590-21-039151 92/92 99.36%, 0001564590-22-026876
+  92/92 99.37%, 0000950170-23-035122 82/82 99.37%.
+- Design frozen before any real run (`docs/briefs/R5-design.md`): shared BM25 over the whole
+  snapshot, company and fiscal-year filter, 800-word budget (skip, never truncate), history =
+  top-3 seeds followed through `equal` / 1:1 `replaced` links between consecutive requested years.
+- `fl r5` harness written by two Sonnet 5.5 sessions (High for retrieval, Medium for the
+  scorer), merged and reviewed by the lead; 461 tests pass, ruff and mypy clean; synthetic
+  end-to-end run reproduced (audit clean, same seed gives byte-identical output). The
+  "R5 reviewer" session named in the lead notes did not exist; a fresh Opus 5.5 session did
+  the independent review.
+- Questions are agent-authored (Codex, at the author's request). No real packets yet.
 
 ### 2026-12-07 — parser v5: risk titles are paragraphs and headings
 - A bold italic one-sentence title (at most 300 characters) is a paragraph under its category

@@ -12,6 +12,7 @@ from filinglens.config import get_settings
 from filinglens.db import cli as db_cli
 from filinglens.edgar import cli as edgar_cli
 from filinglens.parse import cli as parse_cli
+from filinglens.r5 import cli as r5_cli
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Filing Lens")
 
@@ -22,6 +23,7 @@ app.add_typer(edgar_cli.app)  # no name: registers `fl ingest` at the top level
 app.add_typer(edgar_cli.universe_app, name="universe")
 app.add_typer(parse_cli.app)  # no name: registers `fl parse` at the top level
 app.add_typer(compare_cli.app)  # no name: registers `fl compare` at the top level
+app.add_typer(r5_cli.app, name="r5")
 
 
 @app.callback()
