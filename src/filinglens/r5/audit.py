@@ -39,6 +39,7 @@ FORBIDDEN_TERMS = (
     "method",
 )
 _PACKET_FILE = re.compile(r"^q\d{2,}\.md$")
+_CITATION_LIKE = re.compile(r"^\[[AB]\d+\]")
 
 
 @dataclass(slots=True)
@@ -119,10 +120,12 @@ def _audit_packet(name: str, text: str, scanner: _Scanner, report: AuditReport) 
     expected = [(pk.COMPANY_PREFIX, False), (pk.YEARS_PREFIX, False), (pk.QUESTION_PREFIX, True)]
     if i >= len(lines) or lines[i] != "":
         bad("line 2 must be blank")
+        scanner.structure(f"{name}:2", lines[i] if i < len(lines) else "")
     i += 1
     for prefix, verbatim in expected:
         if i >= len(lines) or not lines[i].startswith(prefix):
             bad(f"expected line starting {prefix!r}")
+            scanner.structure(f"{name}:{i + 1}", lines[i] if i < len(lines) else "")
             return [qid]
         scanner.structure(f"{name}:{i + 1}", prefix if verbatim else lines[i])
         if verbatim:
@@ -130,16 +133,19 @@ def _audit_packet(name: str, text: str, scanner: _Scanner, report: AuditReport) 
         i += 1
     if i >= len(lines) or lines[i] != "":
         bad("a blank line must precede the evidence sections")
+        scanner.structure(f"{name}:{i + 1}", lines[i] if i < len(lines) else "")
     i += 1
 
     for side in pk.SIDES:
         if i >= len(lines) or lines[i] != f"## Evidence {side}":
             bad(f"expected '## Evidence {side}'")
+            scanner.structure(f"{name}:{i + 1}", lines[i] if i < len(lines) else "")
             return [qid]
         scanner.structure(f"{name}:{i + 1}", lines[i])
         i += 1
         if i >= len(lines) or lines[i] != "":
             bad(f"a blank line must follow '## Evidence {side}'")
+            scanner.structure(f"{name}:{i + 1}", lines[i] if i < len(lines) else "")
         i += 1
         # body of the side: up to the next section heading or the end
         j = i
@@ -152,6 +158,8 @@ def _audit_packet(name: str, text: str, scanner: _Scanner, report: AuditReport) 
         i = j
     if i < len(lines):
         bad(f"unexpected content after Evidence B at line {i + 1}")
+        for extra, line in enumerate(lines[i:], start=i + 1):
+            scanner.structure(f"{name}:{extra}", line)
     for term, count in sorted(tally.items()):
         report.notes.append(f"{name}: {count} occurrence(s) of {term!r} inside verbatim text")
     return [qid]
@@ -194,6 +202,10 @@ def _check_side(
             passages.append((number, fy, para, current))
         elif current is None:
             bad(f"text before the first citation line at line {first_line + offset + 1}")
+            scanner.structure(where, line)
+        elif _CITATION_LIKE.match(line):
+            bad(f"malformed citation line at line {first_line + offset + 1}")
+            scanner.structure(where, line)
         else:
             current.append(line)
             scanner.verbatim(where, line, tally)

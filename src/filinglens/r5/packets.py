@@ -73,7 +73,9 @@ def render_packet(
         f"{QUESTION_PREFIX}{question.text}",
         "",
     ]
-    return "\n".join(head) + render_side("A", side_a) + "\n\n" + render_side("B", side_b) + "\n"
+    return (
+        "\n".join(head) + "\n" + render_side("A", side_a) + "\n\n" + render_side("B", side_b) + "\n"
+    )
 
 
 def render_sheet(question_ids: Sequence[str]) -> str:

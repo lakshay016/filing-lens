@@ -148,13 +148,14 @@ def build_snapshot(session: Session, universe: Universe) -> list[Passage]:
             raise CorpusError(
                 f"{ref.company} FY{ref.fiscal_year} ({ref.accession}): Item {ITEM} is not ok"
             )
-        hashes = dict(
-            session.execute(
+        hashes = {
+            row.seq: row.exact_hash
+            for row in session.execute(
                 sa.select(Paragraph.seq, Paragraph.exact_hash).where(
                     Paragraph.filing_id == ref.filing_id, Paragraph.item == ITEM
                 )
-            ).tuples()
-        )
+            )
+        }
         for para in paras:
             passages.append(
                 Passage(
