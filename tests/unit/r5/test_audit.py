@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
@@ -8,7 +9,7 @@ import pytest
 
 from filinglens.r5 import packets
 from filinglens.r5.audit import audit_packets, private_terms
-from filinglens.r5.corpus import write_snapshot
+from filinglens.r5.corpus import load_snapshot, write_snapshot
 from filinglens.r5.run import RunSummary, execute, prepare
 
 from .synth import WORLD_QUESTIONS, world_passages
@@ -50,14 +51,13 @@ def edit(path: Path, old: str, new: str, count: int = 1) -> None:
 def test_clean_output_passes(run: RunSummary) -> None:
     report = audit_packets(run.packet_dir, run.private_dir)
     assert report.ok, report.findings
-    assert audit_packets(run.packet_dir).ok  # also without the private folder
 
 
 def test_private_terms_come_from_key_names_and_seed(run: RunSummary) -> None:
     words, numbers = private_terms(run.private_dir)
     assert {"baseline", "history", "key.json", "manifest.json", "traces"} <= set(words)
     assert numbers == [str(SEED)]
-    assert private_terms(None) == ([], [])
+    assert private_terms(run.private_dir.parent / "nope") == ([], [])
 
 
 @pytest.mark.parametrize(
@@ -98,14 +98,27 @@ def test_seed_number_in_readme_fails_but_paragraph_number_is_fine(
     assert not any("run seed" in f for f in findings(other, run))
 
 
-def test_generic_terms_in_verbatim_text_and_question_are_notes_not_findings(
-    copy_of_packets: Path, run: RunSummary
+def test_generic_terms_in_genuine_text_and_question_are_notes_not_findings(
+    tmp_path: Path,
 ) -> None:
     # real filings say "supply chain" and "methods"; the author's question may too
-    edit(copy_of_packets / "q01.md", "Why could a", "Why could a supply chain method in a")
-    first_text = "depends on a single supplier"
-    edit(copy_of_packets / "q01.md", first_text, f"{first_text} in the supply chain history")
-    report = audit_packets(copy_of_packets, run.private_dir)
+    snap = write_snapshot(world_passages(), tmp_path / "corpus")
+    questions = tmp_path / "q.md"
+    questions.write_text(
+        "| ID | Company | Fiscal years | Question |\n|---|---|---|---|\n"
+        "| q01 | AAPL | 2021 | Which supply chain attack method affects the history? |\n",
+        encoding="utf-8",
+    )
+    assert snap.path is not None
+    summary = execute(
+        prepare(questions, snap.path),
+        tmp_path / "r5",
+        seed=1,
+        now=datetime(2026, 12, 11, 6, 0, 0, tzinfo=UTC),
+    )
+    text = (summary.packet_dir / "q01.md").read_text(encoding="utf-8")
+    assert "supply chain" in text.split("## Evidence A")[1]  # the genuine passage was picked
+    report = audit_packets(summary.packet_dir, summary.private_dir)
     assert report.ok, report.findings
     joined = "\n".join(report.notes)
     assert "'chain'" in joined and "'method'" in joined and "'history'" in joined
@@ -165,7 +178,120 @@ def test_sheet_must_match_packets(copy_of_packets: Path, run: RunSummary) -> Non
 def test_missing_pieces_and_empty_folder(tmp_path: Path, run: RunSummary) -> None:
     empty = tmp_path / "empty"
     empty.mkdir()
-    found = audit_packets(empty).findings
+    found = audit_packets(empty, run.private_dir).findings
     assert "no packet files found" in found
     assert any("missing" in f for f in found)
-    assert audit_packets(tmp_path / "nope").findings
+    assert audit_packets(tmp_path / "nope", run.private_dir).findings
+
+
+# ---- exempt text must be genuine --------------------------------------------------------
+
+
+def first_passage(path: Path) -> tuple[list[str], int]:
+    """Lines of a packet and the index of the first text line of Evidence A."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    citation = next(i for i, line in enumerate(lines) if line.startswith("[A1] "))
+    return lines, citation + 2
+
+
+def write_lines(path: Path, lines: list[str]) -> None:
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def test_appended_label_fails(copy_of_packets: Path, run: RunSummary) -> None:
+    q = copy_of_packets / "q01.md"
+    lines, at = first_passage(q)
+    lines[at] += " [picked by history]"
+    write_lines(q, lines)
+    assert any("A1: text differs from the snapshot" in f for f in findings(copy_of_packets, run))
+
+
+def test_truncated_passage_fails(copy_of_packets: Path, run: RunSummary) -> None:
+    q = copy_of_packets / "q01.md"
+    lines, at = first_passage(q)
+    lines[at] = " ".join(lines[at].split()[:-3])
+    write_lines(q, lines)
+    assert any("A1: text differs from the snapshot" in f for f in findings(copy_of_packets, run))
+
+
+def test_wrong_paragraph_number_fails(copy_of_packets: Path, run: RunSummary) -> None:
+    q = copy_of_packets / "q01.md"
+    lines, at = first_passage(q)
+    citation = at - 2
+    n = int(lines[citation].rsplit("¶ ", 1)[1])
+    shifted = lines[:]
+    shifted[citation] = lines[citation].replace(f"¶ {n}", f"¶ {n + 1}")
+    write_lines(q, shifted)  # another real paragraph: its text is not what is shown
+    assert any("A1: text differs from the snapshot" in f for f in findings(copy_of_packets, run))
+    nowhere = lines[:]
+    nowhere[citation] = lines[citation].replace(f"¶ {n}", "¶ 99")
+    write_lines(q, nowhere)
+    assert any("names no paragraph of the snapshot" in f for f in findings(copy_of_packets, run))
+
+
+def test_changed_question_or_years_fail(copy_of_packets: Path, run: RunSummary) -> None:
+    q = copy_of_packets / "q01.md"
+    edit(q, "- Question: Why could", "- Question: Why would")
+    assert any("question line differs" in f for f in findings(copy_of_packets, run))
+    other = copy_of_packets / "q03.md"
+    edit(other, "- Fiscal years: 2021, 2022", "- Fiscal years: 2021")
+    assert any("fiscal years line differs" in f for f in findings(copy_of_packets, run))
+
+
+def test_passage_from_another_year_than_the_question_fails(
+    copy_of_packets: Path, run: RunSummary
+) -> None:
+    # q01 asks for FY2021 only; swap in a genuine FY2022 paragraph with its true text
+    snap = load_snapshot(
+        Path(json.loads((run.private_dir / "manifest.json").read_text())["snapshot"]["path"])
+    )
+    other = next(
+        p for p in snap.passages if p.ticker == "AAPL" and p.fiscal_year == 2022 and p.n == 2
+    )
+    q = copy_of_packets / "q01.md"
+    lines, at = first_passage(q)
+    lines[at - 2] = packets.citation_line("A", 1, other)
+    lines[at] = other.text
+    write_lines(q, lines)
+    assert any(
+        "outside the question's company or years" in f for f in findings(copy_of_packets, run)
+    )
+
+
+def test_budget_comes_from_the_manifest(run: RunSummary) -> None:
+    manifest_path = run.private_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["parameters"]["budget_words"] = 10
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    found = findings(run.packet_dir, run)
+    assert any("exceeds the 10-word budget" in f for f in found)
+
+
+def test_missing_private_folder_manifest_or_files_fail(run: RunSummary, tmp_path: Path) -> None:
+    assert audit_packets(run.packet_dir, tmp_path / "no-private").findings
+    manifest_path = run.private_dir / "manifest.json"
+    original = manifest_path.read_text(encoding="utf-8")
+    manifest_path.unlink()
+    assert any("manifest" in f for f in findings(run.packet_dir, run))
+
+    manifest = json.loads(original)
+    manifest["snapshot"]["path"] = str(tmp_path / "gone.jsonl")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert any("cannot load the files" in f for f in findings(run.packet_dir, run))
+
+    manifest = json.loads(original)
+    manifest["questions"]["path"] = str(tmp_path / "gone.md")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert any("cannot load the files" in f for f in findings(run.packet_dir, run))
+
+    manifest = json.loads(original)
+    del manifest["parameters"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert any("unusable" in f for f in findings(run.packet_dir, run))
+
+
+def test_tampered_inputs_fail_their_manifest_hash(run: RunSummary) -> None:
+    manifest = json.loads((run.private_dir / "manifest.json").read_text(encoding="utf-8"))
+    questions = Path(manifest["questions"]["path"])
+    questions.write_text(questions.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    assert any("questions file does not match" in f for f in findings(run.packet_dir, run))
