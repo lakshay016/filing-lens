@@ -123,6 +123,19 @@ column/header text of the scoring sheet and README rubric, which are whitelisted
 `trace`, `method`, or any key from the private folder; also fails if the two sides of a
 packet differ in format beyond passage content and ID prefix.
 
+*Amended 2026-12-10, before any real run (independent review).* Read literally, "any file
+content" fails every real packet: Apple and Microsoft risk factors say "supply chain",
+"history of" and "methods". The generic terms therefore fail only in structure (file names,
+headers, citation lines, README, sheet) and are reported as notes inside verbatim passage
+text and the author's question text. That exemption is earned: the audit locates the
+snapshot and questions file through the private manifest, and fails unless every passage is
+byte-identical to the snapshot paragraph its citation names, lies within the question's
+company and years, and every question and fiscal-years line equals the questions file. The
+budget is re-counted against the manifest's `budget_words`. `fl r5 freeze` validates the
+sheet first and refuses blank or invalid cells unless `--allow-incomplete` is given;
+`fl r5 check-sheet` lists them without freezing. Real runs are made without `--seed`, so
+the seed exists only in the private manifest.
+
 ## Rubric (fixed before results)
 
 - **sufficient**: the passages support the requested conclusion for all requested years;
