@@ -91,7 +91,7 @@ def _decode(document: bytes) -> str:
 
 def _is_hidden(el: etree._Element) -> bool:
     style = el.get("style")
-    return bool(style) and "display:none" in "".join(style.split()).lower()
+    return style is not None and "display:none" in "".join(style.split()).lower()
 
 
 def _emit(el: etree._Element, out: list[str | None]) -> None:
