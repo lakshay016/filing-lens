@@ -1,0 +1,80 @@
+{
+  "excluded": {},
+  "meta": {
+    "commit": "3682747fff305189b1c680318f7a940e87b33259-dirty",
+    "companies": 5,
+    "date_utc": "2026-12-14",
+    "parser_version": "5",
+    "universe": "t0_dev"
+  },
+  "reasons": {
+    "short:7": 16,
+    "short:8": 16
+  },
+  "rows": [
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2018,
+      "ok": 3,
+      "partial": 2
+    },
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2019,
+      "ok": 3,
+      "partial": 2
+    },
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2020,
+      "ok": 3,
+      "partial": 2
+    },
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2021,
+      "ok": 3,
+      "partial": 2
+    },
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2022,
+      "ok": 3,
+      "partial": 2
+    },
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2023,
+      "ok": 3,
+      "partial": 2
+    },
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2024,
+      "ok": 3,
+      "partial": 2
+    },
+    {
+      "failed": 0,
+      "fetched": 5,
+      "filings": 5,
+      "fiscal_year": 2025,
+      "ok": 3,
+      "partial": 2
+    }
+  ]
+}

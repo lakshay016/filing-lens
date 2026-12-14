@@ -1170,6 +1170,7 @@ Designed for, not built now. Each names the seam where it attaches.
 | 2026-12-10 | The overnight lead may merge a PR after its own review, an Opus reviewer pass on the correctness-critical code and green CI (merge commit only). It never edits the author's questions or judgments | Author authorisation for the overnight run (`docs/OVERNIGHT.md`) |
 | 2026-12-13 | Close [the R5 retrieval pilot](docs/reviews/R5-pilot.md) unscored and return to R2 reader validation. For this pilot the author asked Codex to draft all 12 questions before retrieval, superseding the author-written question plan for this run only. Keep the run unchanged and the key sealed. | Both methods selected identical passages on 12/12 questions, including 6/6 multi-year questions. This leaves evidence sufficiency and reader benefit unmeasured. |
 | 2026-12-13 | Keep the R2 baseline frozen while readers are unavailable. Allow read-only [development diagnostics](docs/reviews/R3-link-coverage.md) on previously used filings. Defer matching changes and held-out evaluation. | Structural link counts can identify cases for investigation. Human usefulness, time savings and alignment accuracy remain unmeasured. |
+| 2026-12-13 | Expand development coverage to AAPL, MSFT, XOM, JPM and COST for FY2018–25. Reserve companies outside this set for later selection. Keep [source-checked results](docs/reviews/R3-dev/README.md) separate from parser eligibility. | The author authorized coverage and baseline work while readers are unavailable. Item 7 has no verified pairs. Investigate tables and relocated sections before changing matching. |
 
 ### 16.1 WRDS research notes (2026-11-14, from public pages; re-check when access is granted)
 
@@ -1209,7 +1210,7 @@ Designed for, not built now. Each names the seam where it attaches.
 | Hosted Postgres and API host | Neon + whichever free container host fits the memory budget at task 2.10 | Implementer |
 | Exact free-tier model ids and limits | Fill `config/models.toml` from current provider docs at task 2.2 (a summary-only entry at 1.14) | Implementer |
 | Relocated Items: some filers (Exxon Mobil FY2022–2023) answer Items 7 and 8 with a one-line pointer to a Financial Section after Item 16, so the MD&A is parsed as part of Item 16 and the filing is `partial` (`short:7`, `short:8`) | Accept: Item 1A is unaffected (R1). Decide before Item 7 work (R4) whether to map a relocated section back to Items 7/8; measure how common it is in the R3 coverage run first | Lead |
-| The five `t0_dev` companies and final `t1_rag` list | Select at R3 after reader review. R1 uses the demo universe | Author |
+| The final `t1_rag` list and held-out companies | Select before tuning. Exclude the five development companies from held-out evaluation | Author |
 
 ---
 

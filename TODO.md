@@ -41,6 +41,8 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for accep
 - [x] R2 fix: risk titles as compared paragraphs that also head what follows, parser v5, regression case; `r2-freeze` baseline kept (docs/briefs/R2-risk-title-headings.md; results in docs/reviews/R2-pairs.md).
 - [ ] Review human reader evidence and select the next engineering change. Keep the frozen R2 baseline for these sessions.
 - [x] Inspect [paragraph links on existing development pairs](docs/reviews/R3-link-coverage.md). Keep the comparison and retrieval algorithms frozen.
+- [x] R3 [development coverage and baseline](docs/reviews/R3-dev/README.md) on five companies, FY2018–2025. Keep parser v5 as the comparison point.
+- [ ] R3 Verify Item 7 tables and captions, locate redirected sections and resolve the two FY2025 Item 1A source gaps. Repeat the checks before modifying matching.
 - [ ] R3 Choose broader dev/test company sets and run the coverage task 1.6 and the applicable parts of 1.7–1.10. [you] Produce blind gold alignments. Review dev results before freeze, then score the 1.11 test set once.
 - [ ] R4 Add Item 7, deterministic ranking and numeric evidence. Evaluate all displayed alerts, must-see recovery and reading time on unseen companies. [you] Arrange independent human judgments.
 - [ ] Review digest results and publish the first portfolio release with measured limitations.
