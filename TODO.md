@@ -38,17 +38,19 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for accep
 - [ ] R2 [you] Arrange reader sessions and independent must-see references. Record time, misses and distracting alerts for each workflow.
 - [x] R2 agent-run technical pilot (2026-12-03): protocol, blind agent reference list, blind page reader, scored and source-verified. See docs/reviews/R2-pilot.md. Agent judgments only.
 - [x] R2 fix: risk titles as compared paragraphs that also head what follows, parser v5, regression case; `r2-freeze` baseline kept (docs/briefs/R2-risk-title-headings.md; results in docs/reviews/R2-pairs.md).
-- [ ] Review reader evidence and select the next engineering change. Agent pilot points to R5 after the fix; human sessions still pending.
+- [ ] Review human reader evidence and select the next engineering change. Keep the frozen R2 baseline for these sessions.
 - [ ] R3 Choose broader dev/test company sets and run the coverage task 1.6 and the applicable parts of 1.7–1.10. [you] Produce blind gold alignments. Review dev results before freeze, then score the 1.11 test set once.
 - [ ] R4 Add Item 7, deterministic ranking and numeric evidence. Evaluate all displayed alerts, must-see recovery and reading time on unseen companies. [you] Arrange independent human judgments.
 - [ ] Review digest results and publish the first portfolio release with measured limitations.
-- [ ] R5 (brought forward, retrieval only): paragraph history vs fiscal-year-filtered search (author brief docs/briefs/R5-overnight.md; lead notes docs/OVERNIGHT.md).
+- [x] R5 retrieval pilot closed without human scoring. Paragraph history and fiscal-year-filtered search selected identical passages on all 12 questions. See [pilot results](docs/reviews/R5-pilot.md).
   - [x] Questions in `docs/briefs/R5-questions.md` (12; drafted by Codex at the author's request, agent-authored, before any retrieval output).
   - [x] Six Item 1A source checks at parser v5 (FY2021 parsed 2026-12-10; all PASS, 0 unexplained).
   - [x] Frozen design `docs/briefs/R5-design.md`; harness `fl r5` (snapshot, run, audit, freeze, score) with synthetic tests.
-  - [ ] Generate the 12 blind packets from the merged harness (lead).
-  - [ ] [you] Judge the blind A/B packets in `data/r5/packets/<run_id>/`, then `fl r5 freeze` before the key is opened.
+  - [x] Generate and audit 12 blind packets from the merged harness, then independently reproduce the selections (`r5-20261210T114136`).
+  - [x] Preserve the blank sheet and keep the key sealed. Evidence sufficiency and the value of a history view remain open questions.
 
 ## Deferred work
+
+Revisit R5 after the reader and digest reviews. Freeze a fresh multi-year evaluation on unseen companies before running it. Keep the existing pilot as a development baseline.
 
 Classifier training and relabeling (1.13), automated summaries, hosted chat and MCP require a later design decision. The research track (§11) has no scheduled implementation or data-access dependency for the portfolio release.

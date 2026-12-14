@@ -4,16 +4,12 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** R5 retrieval experiment (2026-12-10). Harness implemented and reviewed;
-  next the 12 blind A/B packets, then the author's judgments. Human reading time and
-  usefulness remain unmeasured.
+- **Current task:** Prepare the [R2 reader sessions](briefs/reader-first.md#r2-observe-the-reading-task) with the frozen comparison pages. Human reading time and usefulness remain unmeasured.
+- **R5:** [Retrieval pilot](reviews/R5-pilot.md) closed without scoring. Both methods selected identical passages on all 12 questions.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
-- **Lead:** Opus 5.5 from 2026-11-17.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
   (2026-11-17).
-- **Blockers:** none. `uv` 0.13.8 with Python 3.12.16 and Docker 29.9.3 (daemon running)
-  were verified on 2026-11-15.
-- **Lead:** Fable 5.2 until 2026-11-16, then Opus 5.5, working from `docs/briefs/`.
+- **Needed for R2:** independent must-see references and readers for timed sessions.
 
 ## Setup checklist
 
@@ -44,6 +40,13 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-13 — R5 retrieval pilot reviewed
+- PRs #19 and #20 merged. The December 10 run at `52fcfa4` generated 12 packets from
+  596 Item 1A paragraphs. The independent rerun reproduced every packet and the audit passed.
+- Both methods retrieved the same evidence on all six single-year and all six multi-year
+  questions. The sheet remains blank and the key sealed. [Results and limits](reviews/R5-pilot.md).
+- Verification at `52fcfa4` passed all 480 tests with local Postgres, Ruff lint and formatting, and mypy.
 
 ### 2026-12-10 — R5 retrieval harness (overnight)
 - FY2021 Apple and Microsoft filings parsed at parser v5. Item 1A extraction checks, all PASS with
