@@ -4,7 +4,8 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** Prepare the [R2 reader sessions](briefs/reader-first.md#r2-observe-the-reading-task) with the frozen comparison pages. Human reading time and usefulness remain unmeasured.
+- **Current task:** Plan broader development coverage before changing the matcher. See the [initial link report](reviews/R3-link-coverage.md).
+- **R2:** The [reader kit](reviews/R2-sessions/README.md) is ready. Readers are unavailable. Human reading time and usefulness remain unmeasured.
 - **R5:** [Retrieval pilot](reviews/R5-pilot.md) closed without scoring. Both methods selected identical passages on all 12 questions.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
@@ -40,6 +41,10 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-13 — Reader materials and development checks
+- Verified four originals and both frozen comparison pages against the R2 pilot hashes. Built five separate archives locally. No sessions have taken place.
+- Inspected the four consecutive pairs in the R5 development snapshot. Two Apple passages have identical text in both years but no link. Microsoft's FY2022–23 pair has 49 earlier and 39 later paragraphs in ambiguous groups. These are observations about the baseline, not accuracy estimates.
 
 ### 2026-12-13 — R5 retrieval pilot reviewed
 - PRs #19 and #20 merged. The December 10 run at `52fcfa4` generated 12 packets from
