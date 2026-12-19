@@ -127,9 +127,9 @@
         "BUSINESS PROFILE\nEarnings (Loss) After Income Taxes | Average Capital Employed ("
       ]
     ],
-    "median_tokens": 70,
-    "paragraphs": 537,
-    "tables": 103
+    "median_tokens": 25.5,
+    "paragraphs": 52,
+    "tables": 4
   },
   "1A": {
     "first_three": [
@@ -275,11 +275,23 @@
       [
         [],
         "Reference is made to the section entitled \"Management's Discussion and Analysis "
+      ],
+      [
+        [
+          "FORWARD-LOOKING STATEMENTS"
+        ],
+        "Statements related to future events; projections; descriptions of strategic, ope"
+      ],
+      [
+        [
+          "FORWARD-LOOKING STATEMENTS"
+        ],
+        "Actual future results, including financial and operating performance; potential "
       ]
     ],
-    "median_tokens": 26,
-    "paragraphs": 1,
-    "tables": 0
+    "median_tokens": 70.0,
+    "paragraphs": 220,
+    "tables": 17
   },
   "7A": {
     "first_three": [
@@ -307,9 +319,9 @@
         "•\"Supplemental Information on Oil and Gas Exploration and Production Activities\""
       ]
     ],
-    "median_tokens": 13,
-    "paragraphs": 5,
-    "tables": 0
+    "median_tokens": 77,
+    "paragraphs": 271,
+    "tables": 82
   },
   "9": {
     "first_three": [
@@ -372,6 +384,10 @@
   "front": {
     "first_three": [
       [
+        [],
+        "2023"
+      ],
+      [
         [
           "FORM 10-K"
         ],
@@ -382,16 +398,10 @@
           "THE SECURITIES EXCHANGE ACT OF 1934"
         ],
         "For the fiscal year ended December 31, 2023"
-      ],
-      [
-        [
-          "THE SECURITIES EXCHANGE ACT OF 1934"
-        ],
-        "or ☐ TRANSITION REPORT PURSUANT TO SECTION 13 OR 15(d) OF"
       ]
     ],
-    "median_tokens": 17.5,
-    "paragraphs": 24,
+    "median_tokens": 13,
+    "paragraphs": 25,
     "tables": 1
   }
 }
