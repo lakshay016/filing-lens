@@ -52,6 +52,14 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 
 ## Next priorities
 
+### CI improvements · Alongside R3
+
+- [x] Run [GitHub Actions CI](.github/workflows/ci.yml) on pull requests and pushes to `main`. Check licensed data, lint, formatting, types, migrations and tests with PostgreSQL and pgvector.
+- [ ] Protect `main` and require passing CI before merging pull requests.
+- [ ] Report test coverage in CI so reviewers can spot untested changes.
+- [ ] Configure Dependabot updates for Python dependencies and GitHub Actions.
+- [ ] Enable CodeQL scanning and review the initial findings.
+
 ### R3 · Finish paragraph matching
 
 - [ ] Choose broader development and held-out company sets (§6.5). Reserve unseen assistant benchmark cases separately. Run coverage task 1.6.
@@ -63,9 +71,12 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 
 - [ ] Expose public filing search, passage lookup, section comparison and paragraph history using the shared engine. Keep inference in the user's assistant.
 - [ ] Verify exact wording, SEC citations, removals, ambiguous matches, gaps, pagination and parity with direct comparisons. Check that private data and writes are inaccessible.
+- [ ] Build and smoke-test the MCP server Docker image in CI.
+- [ ] Publish versioned images to a container registry from trusted releases.
 
 ### R3b · Benchmark ChatGPT and Claude (§9.6)
 
+- [ ] Keep live assistant benchmarks manually triggered and outside routine CI. Use replay or fixtures for automated checks.
 - [ ] Check live MCP support and existing account limits for each assistant. Record unavailable conditions separately. No new spending.
 - [ ] Freeze unseen questions, independent cited answers, must-see changes, blinding, budgets, repeats and decision thresholds before running.
 - [ ] Run matched, isolated trials in each assistant with A original filings, B cited search and lookup, and C full MCP. Preserve prompts, settings, responses and tool traces.
@@ -74,6 +85,9 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 
 ## After benchmark review
 
+- [ ] If the benchmark supports a hosted service, automate staging deployments and smoke tests.
+- [ ] Before production release, automate deployment and rehearse rollback to a known-good image.
+- [ ] At launch, monitor availability, latency and errors. Verify alerts and document how to respond.
 - [ ] R4 If justified, build the dashboard, portfolio monitoring, deterministic ranked digest and numeric alerts for Items 1A and 7. Preserve a model-free workflow.
 - [ ] [you] Arrange independent human judgments on unseen companies.
 - [ ] Evaluate every displayed alert, must-see recovery and reading time before deciding on release.
