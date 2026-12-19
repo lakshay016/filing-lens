@@ -4,7 +4,7 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** Investigate Item 7 table reconciliation first. The [development baseline](reviews/R3-dev/README.md) includes 33 verified Risk Factors pairs and zero verified Item 7 pairs.
+- **Current task:** Select held-out companies and plan independent alignment labels before tuning. The [v6 development baseline](reviews/R3-v6/README.md) covers all 35 annual pairs for each of Items 1A and 7.
 - **R2:** The [reader kit](reviews/R2-sessions/README.md) is ready. Readers are unavailable. Human reading time and usefulness remain unmeasured.
 - **R5:** [Retrieval pilot](reviews/R5-pilot.md) closed without scoring. Both methods selected identical passages on all 12 questions.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
@@ -41,6 +41,10 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-19 — R3 extraction verified and baseline rerun
+- Parser v6 reproduced 40/40 OK filings and 80/80 passing [source checks](reviews/R3-v6/extraction.md). Both [matching reports](reviews/R3-v6/README.md) reproduced with zero exclusions. All 556 tests passed with local Postgres.
+- Item 8 received structural checks only. The matcher is unchanged. Matching accuracy and reader outcomes remain unmeasured.
 
 ### 2026-12-13 — R3 development cohort and baseline
 - [Coverage](RESULTS.md) for five companies over FY2018–25. All 40 filings fetched, 24 ok and 16 partial. Repeat ingest fetched zero documents.
