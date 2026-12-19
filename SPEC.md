@@ -1,6 +1,6 @@
 # Filing Lens — Build Specification
 
-Revision 2026-11-17 · Ingestion implementation merged · Reader-first delivery plan
+Revision 2026-12-19 · Paragraph matching, read-only MCP and paired assistant evaluation
 
 This is the single source of truth for building Filing Lens. It is written so that an
 implementer (a person or a coding model) who was not part of the design discussion can
@@ -25,17 +25,16 @@ restrictions and limitations), [docs/STATUS.md](docs/STATUS.md) (current progres
 
 ## 1. What this is
 
-Filing Lens is a change-aware research tool over SEC filings. One core engine aligns a
-company's consecutive annual reports paragraph by paragraph. Everything else is built on
-that alignment:
+Filing Lens helps readers verify what changed between annual SEC filings. Its core
+engine links paragraphs across years and returns the original wording on both sides
+of a change, with source references and explicit gaps in coverage.
 
-1. **Change alerts** — when a held company files, show the substantive changes versus
-   last year, each linked to the exact paragraph.
-2. **Temporal RAG** — question answering over a *versioned* index in which a paragraph
-   that did not change for five years is stored once, with the years it was valid.
-3. **Research** — the same alignment scores are the text-change signal from the
-   "Lazy Prices" paper, tested against stock returns once survivorship-bias-free price
-   data is available.
+The first product question is whether this evidence helps someone using ChatGPT or
+Claude find more important changes, make fewer mistakes or finish faster. Expose the
+same deterministic comparisons to readers and to their assistants through a read-only
+Model Context Protocol (MCP) server. The user's assistant handles interpretation.
+Measure the benefit over giving that assistant the filings directly (§9.6) before
+investing in a dashboard, portfolio alerts or hosted question answering.
 
 ### 1.1 Goals
 
@@ -185,7 +184,7 @@ filing_lens/
 │   ├── backtest/              signal.py, prices.py, engine.py, stats.py
 │   ├── db/                    models.py, session.py
 │   ├── api/                   FastAPI app (slice 2)
-│   ├── mcp/                   thin MCP server (slice 2)
+│   ├── mcp/                   read-only evidence tools (R3a)
 │   └── cli.py
 ├── migrations/                Alembic
 ├── eval/
@@ -712,18 +711,35 @@ answer is marked partially supported; if no claim survives, ABSTAIN with the rea
 Do not use the generating model's self-reported confidence as a gate; it is poorly
 calibrated.
 
-### 8.7 API, UI, MCP
+### 8.7 Read-only MCP (R3a)
 
-- FastAPI: `POST /ask`, `GET /filings/{cik}`, `GET /changes/{cik}/{fy}`,
-  `GET /alerts`, `GET /trace/{id}`. Per-IP and global daily caps; cached example answers.
-- Next.js UI: ask page with clickable citations opening the paragraph; a changes page
-  with side-by-side diff; a chain view showing one paragraph across years.
-- MCP server (thin, about a day): `search_filings`, `get_section`, `get_fact`,
-  `compare_sections`, `get_changes`. It wraps existing functions and is not a headline.
+Use the same search, alignment and source lookup functions as the reader workflow.
+Start with indexed public EDGAR 10-K Items 1A and 7. No server-side model call,
+provider key, vector database or dashboard is required.
+
+| Tool | Minimum response |
+|---|---|
+| `search_filings` | Matching passages filtered by company, fiscal year and Item |
+| `compare_sections` | Earlier and later text, change type, uncertain matches and coverage for both filings |
+| `get_paragraph_history` | Year-by-year evidence for a passage, including moves, splits, merges and breaks in continuity |
+| `get_passage` | Exact source wording and citation for a stable passage reference |
+
+Cite each passage with company, CIK, accession, fiscal year, Item, stable passage
+reference and SEC URL. Preserve the earlier citation for removals. Report exclusions,
+missing years, partial sections and truncation explicitly. Never infer a removal from
+missing coverage. Bound requests and paginate long results. Limit access to the public
+corpus and exclude credentials, private holdings, licensed data, arbitrary URL or SQL
+inputs and writes. Verify that citations resolve to the original text and that tools
+agree with the underlying comparison on identical inputs.
+
+Later options include a side-by-side changes page, a history view and a hosted API.
+Schedule these separately under §14.
 
 ---
 
-## 9. Question-answering evaluation (slice 2)
+## 9. Question-answering evaluation
+
+**R3b uses §9.6.** Sections 9.1–9.5 describe a deferred evaluation for hosted Q&A.
 
 ### 9.1 Datasets
 
@@ -784,6 +800,52 @@ so with the numbers.
   the check. Refreshing the baseline is an explicit, reviewed change.
 - Day-to-day runs use the free model. "Official" numbers come from a small number of
   runs that are recorded with model id, date and commit.
+
+---
+
+### 9.6 Paired ChatGPT and Claude benchmark (R3b)
+
+Run all three conditions separately in ChatGPT and Claude. Compare each assistant
+with its own controls. The question is how much Filing Lens adds to each workflow.
+
+| Condition | Evidence available |
+|---|---|
+| A · Direct | Original SEC filings supplied to the assistant |
+| B · Extraction | The same filings as searchable, cited passages via search and passage lookup only |
+| C · Full MCP | B plus section comparison and paragraph history via MCP |
+
+**Before running.** Reserve unseen companies and freeze the filing snapshots, questions,
+source-linked reference answers and must-see changes independently of system output.
+Keep the R5 pilot and matching development cases out of this set. Include additions,
+removals, moved or reworded disclosures, multi-year questions, unchanged controls and
+cases where evidence is insufficient. Predeclare repeats, budgets, scoring rules,
+minimum useful gains and acceptable quality margins before seeing results.
+
+**Run protocol.** Verify actual model and connector access for each account. Use
+existing access with no incremental spend. A subscription does not establish API
+access. Record unsupported conditions as unavailable. Report static evidence replay
+separately as a diagnostic. Only live tool use counts as an MCP run.
+
+Within each assistant keep the model, settings, task prompt, filing scope and time,
+context and output limits matched wherever possible. Give B and C the same tool-call
+budget. Disable unrelated tools and web access. Use fresh isolated chats, counterbalance
+condition order and log the date, client, visible model version, settings, inputs,
+outputs, tool traces, failures, limits and any differences in access or truncation.
+
+**Score and decide.** Blind reviewers to condition and provider. Measure must-see
+changes recovered and missed, unsupported claims, wrong-year answers and citations
+that resolve and support the claim. Track end-to-end time including preparation,
+tool calls, observable token usage and incremental cost. Mark unavailable metrics
+as unknown. Report paired differences and uncertainty by assistant and task type.
+C versus A measures total benefit, B versus A measures extraction and search, and
+C versus B isolates the extra comparison and history tools.
+
+Expand the full integration only if C improves recovery or reliability, or saves
+time or context at comparable quality, over both controls without a regression in
+citation accuracy or unsupported claims. Apply the frozen margins per assistant.
+If B delivers the benefit, keep the simpler tools. If results are mixed, narrow
+the supported use case or gather more evidence before building further. Keep human
+reader outcomes separate from assistant scores.
 
 ---
 
@@ -1078,11 +1140,17 @@ The completed foundation comprises tasks 0.1–0.4, the EDGAR client (1.1), and 
 |---|---|---|
 | R1 · Baseline comparison | One development company, three consecutive annual filings, two verified Item 1A redlines, source links and documented baseline errors | Inspect the HTML and source passages. Select fixes and reader tasks. |
 | R2 · Reader sessions | Independent must-see references, observed usual-workflow and baseline sessions, per-reader time and misses | Choose the first problem worth solving. |
-| R3 · Matching | Expand parser coverage and build only the matching features selected after R2. Compare with simple methods on development pairs | Review before freezing for the one held-out test run (§6.5). |
-| R4 · Portfolio release | Evaluate the full source-linked digest for Items 1A and 7, including numeric alerts, against blinded references and reading time | Release, narrow the claim, or keep the simpler baseline. |
-| R5 · History experiment | Evaluate a paragraph-history view and a fiscal-year-filtered search control on multi-year questions | Decide whether cited Q&A and further retrieval work are justified. |
+| R3 · Matching | Compare moves, rewordings, splits and merges with the verified v6 baseline. Flag ambiguous links and gaps. | Review blind development labels, freeze and score held-out alignments once (§6.5). |
+| R3a · Read-only MCP | Expose the selected matching method and cited sources (§8.7). | Verify parity, source resolution, access limits and incomplete coverage. |
+| R3b · Assistant benchmark | Run the three conditions in ChatGPT and Claude (§9.6). | Record which tools and use cases earn further investment. |
+| R4 · Portfolio release | If justified, build the dashboard, watchlist monitoring and ranked, source-linked digest for Items 1A and 7, including numeric alerts. Keep it usable without AI. | Evaluate every alert, must-see recovery and reading time against independent human references before release. |
+| R5 · History experiment | Preserve the closed, unscored retrieval pilot. Revisit standalone history evaluation only if R3b leaves an important question open. | Decide whether deeper retrieval work is warranted. |
 
-The [implementation and review brief](docs/briefs/reader-first.md) defines inputs, commands, deliverables, human work, and review packets. Summaries, hosted chat and MCP require a reader need and a later scope decision. The return study in §11 is unscheduled, including its synthetic fallback.
+R2 reader sessions remain open in parallel. Keep their baseline frozen. Technical
+work can proceed while readers are unavailable. The [reader brief](docs/briefs/reader-first.md)
+still governs reader materials and handoffs. This sequence supersedes older scheduling
+instructions. Hosted chat, generated summaries, classifier training and the return
+study remain unscheduled.
 
 ---
 
@@ -1172,6 +1240,7 @@ Designed for, not built now. Each names the seam where it attaches.
 | 2026-12-13 | Keep the R2 baseline frozen while readers are unavailable. Allow read-only [development diagnostics](docs/reviews/R3-link-coverage.md) on previously used filings. Defer matching changes and held-out evaluation. | Structural link counts can identify cases for investigation. Human usefulness, time savings and alignment accuracy remain unmeasured. |
 | 2026-12-13 | Expand development coverage to AAPL, MSFT, XOM, JPM and COST for FY2018–25. Reserve companies outside this set for later selection. Keep [source-checked results](docs/reviews/R3-dev/README.md) separate from parser eligibility. | The author authorized coverage and baseline work while readers are unavailable. Item 7 has no verified pairs. Investigate tables and relocated sections before changing matching. |
 | 2026-12-19 | Adopt [parser v6](docs/reviews/R3-v6/README.md) for development. Preserve standalone years, financial affixes, and displaced risk titles. Keep short Item 7 and 8 pointers and assign continuation blocks in source order only for validated financial appendix layouts. Leave unsupported references partial. | Across the five development issuers, 16 filings contained supported references. All 80 Item 1A and 7 checks passed. Item 8 has structural checks only. Preserve v5 and the frozen R2 and R5 materials. |
+| 2026-12-19 | Prioritize matching, read-only MCP and paired ChatGPT and Claude evaluation before R4. Supersede the earlier MCP and matching deferrals while preserving the frozen reader materials. | Measure the incremental value of cited extraction and change tracking before investing in a larger product. |
 
 ### 16.1 WRDS research notes (2026-11-14, from public pages; re-check when access is granted)
 
