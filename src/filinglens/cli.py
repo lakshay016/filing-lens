@@ -9,6 +9,7 @@ import typer
 import filinglens
 from filinglens import report_cli
 from filinglens.align import cli as align_cli
+from filinglens.bench import cli as bench_cli
 from filinglens.compare import cli as compare_cli
 from filinglens.config import get_settings
 from filinglens.db import cli as db_cli
@@ -33,6 +34,7 @@ app.add_typer(evalalign_cli.eval_app, name="eval")
 app.add_typer(evalalign_cli.label_app, name="label")
 app.add_typer(align_cli.app, name="align")
 app.add_typer(mcp_cli.app, name="mcp")
+app.add_typer(bench_cli.app, name="bench")
 
 
 @app.callback()
