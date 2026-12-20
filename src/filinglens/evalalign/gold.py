@@ -54,7 +54,16 @@ ITEMS: tuple[str, ...] = ("1A", "7")  # SPEC §6.5: the gold data covers these I
 
 
 class GoldError(ValueError):
-    """A gold file is malformed, or links that the labelling rules do not allow."""
+    """A gold file is malformed, or links that the labelling rules do not allow.
+
+    ``problems`` holds the message(s) as plain strings built from data (paths, line
+    numbers, counts), never from another exception's text, so callers such as the
+    labelling server can return them without exposing exception internals.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.problems: list[str] = [message]
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,20 +182,20 @@ def _refs(raw: Any, where: str) -> tuple[GoldRef, ...]:
     try:
         return tuple(GoldRef(seq=int(r["seq"]), hash=str(r["hash"])) for r in raw)
     except (KeyError, TypeError, ValueError) as exc:
-        raise GoldError(f"{where}: bad paragraph reference: {exc!r}") from exc
+        raise GoldError(f"{where}: bad paragraph reference") from exc
 
 
 def load_gold(path: Path) -> GoldFile:
     try:
         raw_lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     except OSError as exc:
-        raise GoldError(f"{path}: {exc}") from exc
+        raise GoldError(f"{path}: cannot be read") from exc
     if not raw_lines:
         raise GoldError(f"{path}: empty file")
     try:
         records = [json.loads(ln) for ln in raw_lines]
     except json.JSONDecodeError as exc:
-        raise GoldError(f"{path}: invalid JSON: {exc}") from exc
+        raise GoldError(f"{path}: invalid JSON at line {exc.lineno}, column {exc.colno}") from exc
     head = records[0]
     if not isinstance(head, dict) or head.get("type") != "header":
         raise GoldError(f"{path}: first line is not a header")
@@ -203,7 +212,7 @@ def load_gold(path: Path) -> GoldFile:
             seconds_spent=int(head["seconds_spent"]),
         )
     except (KeyError, TypeError, ValueError) as exc:
-        raise GoldError(f"{path}: bad header: {exc!r}") from exc
+        raise GoldError(f"{path}: bad header") from exc
     edges: list[GoldEdge] = []
     for number, rec in enumerate(records[1:], start=2):
         if not isinstance(rec, dict) or rec.get("type") != "edge":
@@ -403,7 +412,7 @@ def validate_gold(gold: GoldFile, old: Sequence[ParaView], new: Sequence[ParaVie
             try:
                 derived = derive_label(resolved_old, resolved_new, edge.label == "moved")
             except GoldError as exc:
-                problems.append(f"{where}: {exc}")
+                problems.extend(f"{where}: {m}" for m in exc.problems)
             else:
                 if derived != edge.label:
                     problems.append(f"{where}: labelled {edge.label} but the links give {derived}")

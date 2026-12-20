@@ -9,6 +9,7 @@ result before an atomic write.
 from __future__ import annotations
 
 import contextlib
+import logging
 import threading
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -24,6 +25,8 @@ from sqlalchemy.orm import Session
 from filinglens.db.session import make_engine
 from filinglens.db.session import session_factory as make_session_factory
 from filinglens.evalalign import gold, sample
+
+logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -103,7 +106,8 @@ def create_app(
         try:
             current = sample.read_sample(sample_path)
         except sample.SampleError as exc:
-            raise HTTPException(404, str(exc)) from exc
+            logger.warning("sample file unreadable: %s", exc)
+            raise HTTPException(404, "the sample file cannot be read") from exc
         for pair in current.pairs:
             if pair.old_accession == old and pair.new_accession == new:
                 if pair.split == "test" and not include_test:
@@ -120,7 +124,7 @@ def create_app(
         try:
             data = gold.load_gold(path)
         except gold.GoldError as exc:
-            return {"item": item, "status": "invalid", "problems": [str(exc)]}
+            return {"item": item, "status": "invalid", "problems": list(exc.problems)}
         old = gold.load_paraviews(session, pair.old_accession, item)
         new = gold.load_paraviews(session, pair.new_accession, item)
         problems = gold.validate_gold(data, old, new)
@@ -138,7 +142,8 @@ def create_app(
         try:
             current = sample.read_sample(sample_path)
         except sample.SampleError as exc:
-            raise HTTPException(404, str(exc)) from exc
+            logger.warning("sample file unreadable: %s", exc)
+            raise HTTPException(404, "the sample file cannot be read") from exc
         out: list[dict[str, Any]] = []
         with open_session() as session:
             for pair in current.pairs:
@@ -174,7 +179,7 @@ def create_app(
                 try:
                     data = gold.load_gold(path)
                 except gold.GoldError as exc:
-                    raise HTTPException(500, str(exc)) from exc
+                    raise HTTPException(500, "; ".join(exc.problems)) from exc
                 problems = gold.validate_gold(data, old_paras, new_paras)
                 edges = list(data.edges)
                 source = "gold"
@@ -224,7 +229,7 @@ def create_app(
             try:
                 label = gold.derive_label(old_list, new_list, e.moved)
             except gold.GoldError as exc:
-                problems.append(f"edge {number}: {exc}")
+                problems.extend(f"edge {number}: {m}" for m in exc.problems)
                 continue
             prefilled = (
                 label == "unchanged"
