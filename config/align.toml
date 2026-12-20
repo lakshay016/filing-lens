@@ -1,0 +1,8 @@
+# Aligner thresholds (SPEC §6.3). Read by `AlignConfig.from_toml`.
+# These are the spec defaults. Only `fl eval alignment tune --write` on the dev split
+# changes them (task 1.10); a change needs a new ALIGNER_VERSION and a re-run of
+# `fl align run --force` before any later task uses stored edges.
+tau = 0.50
+move_threshold = 0.80
+split_gain = 0.10
+split_containment = 0.80
