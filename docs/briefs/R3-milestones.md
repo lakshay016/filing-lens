@@ -2,7 +2,7 @@
 
 Work in small milestones and check in with the author after each one. The lead (manager session) briefs, reviews every diff, reruns the checks and merges. Agents write the code. Parser v6 is on `main` (PR #21, `137ad0a`).
 
-## M1 · Foundations (in progress)
+## M1 · Foundations (done)
 
 | Task | Agent | Notes |
 |---|---|---|
@@ -25,10 +25,12 @@ Work in small milestones and check in with the author after each one. The lead (
 ## Follow-ups found in M2
 
 - Parser: older JPM, XOM and COST filings (FY2014–2017) place the financial section under Item 15; the aligner reports thousands of cross-Item moves for those pairs. Items 1A and 7 of sampled pairs are unaffected (pairs need both Items `ok`).
-- Parser: some filings lose Item 1A sub-headings (AES, JNJ FY2020), which inflates the heading-change score used to list restructuring candidates.
-- Labeller: CodeQL flags two `py/stack-trace-exposure` alerts where the local server returns validation messages; return structured problem lists instead.
+- Parser: some filings lose Item 1A sub-headings (AES 2023 old filing), which inflates the heading-change score used to list restructuring candidates. Reading the originals showed AES 2019 and JNJ FY2020 are real restructurings, not artefacts ([review](../reviews/R3-restructuring-candidates.md)).
+- Labeller CodeQL alerts: fixed in PR #34; 0 open alerts on `main`.
 
-## M3 · Author labelling and the evaluation harness
+## M3 · Author labelling and the evaluation harness (engineering done December 20)
+
+Done overnight: alignments stored for all `t1_rag` pairs (#30), 1.10 harness on synthetic data (#35), labelling prep (#29), R3a MCP server (#31) and container (#33), R3b scaffolding (#32). See the [overnight handoff](../reviews/R3-overnight-handoff.md). What remains in M3 is the author's.
 
 - [author] Choose six restructured pairs from the candidates and label the 10 development pairs (Items 1A and 7).
 - 1.10 metrics and baselines (Opus, medium). Afterwards, R3a MCP scaffolding on the shared engine (Sonnet).
