@@ -30,9 +30,8 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Open questions for the author
 
-- Remove the Neon tooling files (`neon.ts`, `package.json`, `package-lock.json`,
-  `node_modules/`)? They declare an object-storage bucket the project does not use.
-  The `AWS_*` lines in `.env` belong to the same unused feature.
+- The unused `AWS_*` lines in `.env` belonged to Neon's object-storage bucket. The author
+  removes them by hand. Check the Neon dashboard for an unused `assets` bucket.
 - Ask the U of T library whether CRSP through CHASS avoids the WRDS between-term
   blackout (SPEC §16.1). Not urgent.
 
@@ -41,6 +40,9 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-19 — Neon tooling removed
+- The author approved deleting `neon.ts`, `package.json`, `package-lock.json` and `node_modules/`. They declared an unused storage bucket. The ignored `.neon` project link stays for the Neon CLI. The project uses only Neon Postgres, from slice 2.
 
 ### 2026-12-19 — R3 extraction verified and baseline rerun
 - Parser v6 reproduced 40/40 OK filings and 80/80 passing [source checks](reviews/R3-v6/extraction.md). Both [matching reports](reviews/R3-v6/README.md) reproduced with zero exclusions. All 556 tests passed with local Postgres.

@@ -12,7 +12,7 @@ Follow [SPEC.md](SPEC.md) §14. Next up is R3 matching, then R3a read-only MCP a
 - [x] WRDS terms, citation and AI policy researched (SPEC §16.1)
 - [x] [you] Install uv: `brew install uv`, then `uv python install 3.12` (verified 2026-11-15)
 - [x] [you] Start Docker Desktop (verified running 2026-11-15)
-- [ ] [you] Decide whether to remove Neon tooling files (`neon.ts`, `package.json`, `node_modules/`)
+- [x] [you] Decided to remove Neon tooling files (`neon.ts`, `package.json`, `node_modules/`), 2026-12-19
 - [ ] [you] Optional: ask the UofT library whether CRSP via CHASS avoids the WRDS blackout
 
 ## Slice 0 - skeleton (~2 days)
