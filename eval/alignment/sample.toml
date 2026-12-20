@@ -1,0 +1,434 @@
+seed = 20261115
+universe = "t1_rag"
+exclude_universes = ["t0_dev"]
+created = "2026-12-20"
+parser_version = "6"
+
+[[pairs]]
+cik = 4962
+ticker = "AXP"
+old_accession = "0001193125-17-047588"
+new_accession = "0000004962-18-000032"
+fiscal_year = 2017
+stratum = "Finance, Insurance & Real Estate | 2013-2019 | long"
+restructured = false
+split = ""
+heading_change_score = 0.1257
+
+[[pairs]]
+cik = 4962
+ticker = "AXP"
+old_accession = "0000004962-22-000008"
+new_accession = "0000004962-23-000006"
+fiscal_year = 2022
+stratum = "Finance, Insurance & Real Estate | 2020- | long"
+restructured = false
+split = ""
+heading_change_score = 0.2444
+
+[[pairs]]
+cik = 936468
+ticker = "LMT"
+old_accession = "0001193125-17-036192"
+new_accession = "0000936468-18-000009"
+fiscal_year = 2017
+stratum = "Manufacturing | 2013-2019 | long"
+restructured = false
+split = ""
+heading_change_score = 0.1262
+
+[[pairs]]
+cik = 12927
+ticker = "BA"
+old_accession = "0000012927-15-000011"
+new_accession = "0000012927-16-000099"
+fiscal_year = 2015
+stratum = "Manufacturing | 2013-2019 | medium"
+restructured = false
+split = ""
+heading_change_score = 0.0698
+
+[[pairs]]
+cik = 200406
+ticker = "JNJ"
+old_accession = "0000200406-17-000006"
+new_accession = "0000200406-18-000005"
+fiscal_year = 2017
+stratum = "Manufacturing | 2013-2019 | short"
+restructured = false
+split = ""
+heading_change_score = 0.0612
+
+[[pairs]]
+cik = 936468
+ticker = "LMT"
+old_accession = "0000936468-21-000013"
+new_accession = "0000936468-22-000008"
+fiscal_year = 2021
+stratum = "Manufacturing | 2020- | long"
+restructured = false
+split = ""
+heading_change_score = 0.2727
+
+[[pairs]]
+cik = 1637459
+ticker = "KHC"
+old_accession = "0001637459-22-000018"
+new_accession = "0001637459-23-000009"
+fiscal_year = 2022
+stratum = "Manufacturing | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.1266
+
+[[pairs]]
+cik = 1045810
+ticker = "NVDA"
+old_accession = "0001045810-19-000023"
+new_accession = "0001045810-20-000010"
+fiscal_year = 2020
+stratum = "Manufacturing | 2020- | short"
+restructured = false
+split = ""
+heading_change_score = 0.1733
+
+[[pairs]]
+cik = 764478
+ticker = "BBY"
+old_accession = "0000764478-17-000008"
+new_accession = "0000764478-18-000013"
+fiscal_year = 2018
+stratum = "Retail Trade | 2013-2019 | medium"
+restructured = false
+split = ""
+heading_change_score = 0.0959
+
+[[pairs]]
+cik = 1403568
+ticker = "ULTA"
+old_accession = "0001193125-14-127781"
+new_accession = "0001193125-15-115602"
+fiscal_year = 2015
+stratum = "Retail Trade | 2013-2019 | short"
+restructured = false
+split = ""
+heading_change_score = 0.1538
+
+[[pairs]]
+cik = 64803
+ticker = "CVS"
+old_accession = "0000064803-25-000007"
+new_accession = "0000064803-26-000010"
+fiscal_year = 2025
+stratum = "Retail Trade | 2020- | long"
+restructured = false
+split = ""
+heading_change_score = 0.1667
+
+[[pairs]]
+cik = 104169
+ticker = "WMT"
+old_accession = "0000104169-24-000056"
+new_accession = "0000104169-25-000021"
+fiscal_year = 2025
+stratum = "Retail Trade | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.0357
+
+[[pairs]]
+cik = 1018724
+ticker = "AMZN"
+old_accession = "0001018724-25-000004"
+new_accession = "0001018724-26-000004"
+fiscal_year = 2025
+stratum = "Retail Trade | 2020- | short"
+restructured = false
+split = ""
+heading_change_score = 0.0
+
+[[pairs]]
+cik = 718877
+ticker = ""
+old_accession = "0001047469-16-010584"
+new_accession = "0001047469-17-001072"
+fiscal_year = 2016
+stratum = "Services | 2013-2019 | long"
+restructured = false
+split = ""
+heading_change_score = 0.8219
+
+[[pairs]]
+cik = 789570
+ticker = "MGM"
+old_accession = "0001564590-18-003942"
+new_accession = "0001564590-19-004807"
+fiscal_year = 2018
+stratum = "Services | 2013-2019 | medium"
+restructured = false
+split = ""
+heading_change_score = 0.1818
+
+[[pairs]]
+cik = 1065280
+ticker = "NFLX"
+old_accession = "0001065280-18-000069"
+new_accession = "0001065280-19-000043"
+fiscal_year = 2018
+stratum = "Services | 2013-2019 | short"
+restructured = false
+split = ""
+heading_change_score = 0.069
+
+[[pairs]]
+cik = 1512673
+ticker = "XYZ"
+old_accession = "0001628280-20-002303"
+new_accession = "0001512673-21-000008"
+fiscal_year = 2020
+stratum = "Services | 2020- | long"
+restructured = false
+split = ""
+heading_change_score = 0.2587
+
+[[pairs]]
+cik = 1633917
+ticker = "PYPL"
+old_accession = "0001633917-24-000024"
+new_accession = "0001633917-25-000019"
+fiscal_year = 2024
+stratum = "Services | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.0526
+
+[[pairs]]
+cik = 1065280
+ticker = "NFLX"
+old_accession = "0001065280-24-000030"
+new_accession = "0001065280-25-000044"
+fiscal_year = 2024
+stratum = "Services | 2020- | short"
+restructured = false
+split = ""
+heading_change_score = 0.0278
+
+[[pairs]]
+cik = 1410636
+ticker = "AWK"
+old_accession = "0001410636-18-000076"
+new_accession = "0001410636-19-000041"
+fiscal_year = 2018
+stratum = "Transportation & Utilities | 2013-2019 | long"
+restructured = false
+split = ""
+heading_change_score = 0.299
+
+[[pairs]]
+cik = 1410636
+ticker = "AWK"
+old_accession = "0001564590-15-000905"
+new_accession = "0001564590-16-013247"
+fiscal_year = 2015
+stratum = "Transportation & Utilities | 2013-2019 | medium"
+restructured = false
+split = ""
+heading_change_score = 0.6092
+
+[[pairs]]
+cik = 874761
+ticker = "AES"
+old_accession = "0000874761-22-000022"
+new_accession = "0000874761-23-000010"
+fiscal_year = 2022
+stratum = "Transportation & Utilities | 2020- | long"
+restructured = false
+split = ""
+heading_change_score = 0.0
+
+[[pairs]]
+cik = 732712
+ticker = "VZ"
+old_accession = "0000732712-22-000008"
+new_accession = "0000732712-23-000012"
+fiscal_year = 2022
+stratum = "Transportation & Utilities | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.1786
+
+[[pairs]]
+cik = 24741
+ticker = "GLW"
+old_accession = "0000024741-15-000015"
+new_accession = "0000024741-16-000077"
+fiscal_year = 2015
+stratum = "Manufacturing | 2013-2019 | long"
+restructured = false
+split = ""
+heading_change_score = 0.116
+
+[[restructuring_candidates]]
+cik = 874761
+ticker = "AES"
+old_accession = "0000874761-23-000010"
+new_accession = "0000874761-24-000011"
+fiscal_year = 2023
+stratum = "Transportation & Utilities | 2020- | long"
+restructured = false
+split = ""
+heading_change_score = 1.0
+
+[[restructuring_candidates]]
+cik = 874761
+ticker = "AES"
+old_accession = "0000874761-19-000012"
+new_accession = "0000874761-20-000012"
+fiscal_year = 2019
+stratum = "Transportation & Utilities | 2013-2019 | long"
+restructured = false
+split = ""
+heading_change_score = 0.978
+
+[[restructuring_candidates]]
+cik = 1633917
+ticker = "PYPL"
+old_accession = "0001633917-20-000028"
+new_accession = "0001633917-21-000018"
+fiscal_year = 2020
+stratum = "Services | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.7826
+
+[[restructuring_candidates]]
+cik = 1045810
+ticker = "NVDA"
+old_accession = "0001045810-17-000027"
+new_accession = "0001045810-18-000010"
+fiscal_year = 2018
+stratum = "Manufacturing | 2013-2019 | short"
+restructured = false
+split = ""
+heading_change_score = 0.5897
+
+[[restructuring_candidates]]
+cik = 66740
+ticker = "MMM"
+old_accession = "0000066740-23-000014"
+new_accession = "0000066740-24-000016"
+fiscal_year = 2023
+stratum = "Manufacturing | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.5765
+
+[[restructuring_candidates]]
+cik = 1045810
+ticker = "NVDA"
+old_accession = "0001045810-14-000030"
+new_accession = "0001045810-15-000036"
+fiscal_year = 2015
+stratum = "Manufacturing | 2013-2019 | short"
+restructured = false
+split = ""
+heading_change_score = 0.5556
+
+[[restructuring_candidates]]
+cik = 21344
+ticker = "KO"
+old_accession = "0000021344-20-000006"
+new_accession = "0000021344-21-000008"
+fiscal_year = 2020
+stratum = "Manufacturing | 2020- | long"
+restructured = false
+split = ""
+heading_change_score = 0.5432
+
+[[restructuring_candidates]]
+cik = 796343
+ticker = "ADBE"
+old_accession = "0000796343-23-000007"
+new_accession = "0000796343-24-000006"
+fiscal_year = 2023
+stratum = "Services | 2020- | short"
+restructured = false
+split = ""
+heading_change_score = 0.5258
+
+[[restructuring_candidates]]
+cik = 718877
+ticker = ""
+old_accession = "0000718877-20-000003"
+new_accession = "0001628280-21-002828"
+fiscal_year = 2020
+stratum = "Services | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.5195
+
+[[restructuring_candidates]]
+cik = 796343
+ticker = "ADBE"
+old_accession = "0000796343-17-000031"
+new_accession = "0000796343-18-000015"
+fiscal_year = 2017
+stratum = "Services | 2013-2019 | medium"
+restructured = false
+split = ""
+heading_change_score = 0.5
+
+[[restructuring_candidates]]
+cik = 200406
+ticker = "JNJ"
+old_accession = "0000200406-20-000010"
+new_accession = "0000200406-21-000008"
+fiscal_year = 2020
+stratum = "Manufacturing | 2020- | short"
+restructured = false
+split = ""
+heading_change_score = 0.4857
+
+[[restructuring_candidates]]
+cik = 200406
+ticker = "JNJ"
+old_accession = "0000200406-23-000016"
+new_accession = "0000200406-24-000013"
+fiscal_year = 2023
+stratum = "Manufacturing | 2020- | short"
+restructured = false
+split = ""
+heading_change_score = 0.4831
+
+[[restructuring_candidates]]
+cik = 2488
+ticker = "AMD"
+old_accession = "0000002488-20-000008"
+new_accession = "0001628280-21-001185"
+fiscal_year = 2020
+stratum = "Manufacturing | 2020- | medium"
+restructured = false
+split = ""
+heading_change_score = 0.473
+
+[[restructuring_candidates]]
+cik = 1637459
+ticker = "KHC"
+old_accession = "0001637459-18-000015"
+new_accession = "0001637459-19-000049"
+fiscal_year = 2018
+stratum = "Manufacturing | 2013-2019 | long"
+restructured = false
+split = ""
+heading_change_score = 0.4676
+
+[[restructuring_candidates]]
+cik = 24741
+ticker = "GLW"
+old_accession = "0001437749-22-003247"
+new_accession = "0001437749-23-003123"
+fiscal_year = 2022
+stratum = "Manufacturing | 2020- | short"
+restructured = false
+split = ""
+heading_change_score = 0.4574

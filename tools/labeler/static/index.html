@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filing Lens - alignment labeller</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="row">
+    <label>Pair
+      <select id="pair-select"></select>
+    </label>
+    <span id="title"></span>
+    <span id="save-state" class="muted">-</span>
+    <span id="timer" class="muted" title="active time on this Item"></span>
+  </div>
+  <div class="row" id="progress"></div>
+  <div class="row">
+    <label><input type="checkbox" id="sync-scroll" checked> sync scroll</label>
+    <label><input type="checkbox" id="show-unchanged"> show unchanged (u)</label>
+    <button id="link-btn" title="Link the selected paragraphs (Enter)">Link selected</button>
+    <label><input type="checkbox" id="moved-box" disabled> moved (m)</label>
+    <button id="unlink-btn" disabled title="Unlink the selected edge (Delete)">Unlink edge</button>
+    <button id="rest-added-btn" title="Every unlinked new paragraph becomes added">Mark rest as added</button>
+    <button id="rest-deleted-btn" title="Every unlinked old paragraph becomes deleted">Mark rest as deleted</button>
+    <button id="finish-btn" class="primary">Finish Item</button>
+  </div>
+  <div id="message" role="status"></div>
+</header>
+<main id="panes">
+  <section class="column" id="col-old">
+    <div class="colhead">
+      <strong>Old filing</strong> <span id="old-name" class="muted"></span>
+      <input type="search" id="search-old" placeholder="search text (Enter: next)">
+    </div>
+    <div class="scroll" id="scroll-old" tabindex="0"></div>
+  </section>
+  <section class="column" id="col-new">
+    <div class="colhead">
+      <strong>New filing</strong> <span id="new-name" class="muted"></span>
+      <input type="search" id="search-new" placeholder="search text (Enter: next)">
+    </div>
+    <div class="scroll" id="scroll-new" tabindex="0"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
