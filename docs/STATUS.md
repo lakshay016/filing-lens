@@ -4,7 +4,7 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** Select held-out companies and plan independent alignment labels before tuning. The [v6 development baseline](reviews/R3-v6/README.md) covers all 35 annual pairs for each of Items 1A and 7.
+- **Current task:** R3 milestone M1, planned in [R3-milestones](briefs/R3-milestones.md). First resolve the `t1_rag` universe draft, then dispatch the ingest, aligner stages 1–2 and CI tasks. The [v6 development baseline](reviews/R3-v6/README.md) is on `main`.
 - **R2:** The [reader kit](reviews/R2-sessions/README.md) is ready. Readers are unavailable. Human reading time and usefulness remain unmeasured.
 - **R5:** [Retrieval pilot](reviews/R5-pilot.md) closed without scoring. Both methods selected identical passages on all 12 questions.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
@@ -40,6 +40,11 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-19 — Aligner stages 1–2 (task 1.7)
+- `filinglens.align`: own TF-IDF (unseen terms kept), unique-hash anchors with patience LIS, gap DP with τ subtraction and a connected band, word diff, `align_item` and `validate_edges`. Written by an Opus agent; lead reviewed line by line.
+- 73 align tests including E1–E12 and six hypothesis properties; identical with `--hypothesis-seed=0` twice. Lead mutation check (anchors on non-unique hashes) fails 3 tests. 596 passed, 33 database tests skipped locally. Not yet run on real filings.
+- CI coverage and Dependabot merged (PR #22).
 
 ### 2026-12-19 — Neon tooling removed
 - The author approved deleting `neon.ts`, `package.json`, `package-lock.json` and `node_modules/`. They declared an unused storage bucket. The ignored `.neon` project link stays for the Neon CLI. The project uses only Neon Postgres, from slice 2.
