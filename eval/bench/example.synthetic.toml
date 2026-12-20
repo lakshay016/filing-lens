@@ -1,0 +1,108 @@
+# SYNTHETIC EXAMPLE. Not a study design, not real questions, not a measurement.
+#
+# Every id below is a placeholder that exercises the R3b scaffolding (SPEC §9.6).
+# Question ids are opaque: the questions, reference answers and must-see changes of a
+# real study are written and frozen by the author elsewhere, independently of system
+# output. Capability values are placeholders too; a real manifest records what the
+# author verified on each account (`verified_on`). Budget, repeat and analysis values
+# here are arbitrary; see docs/reviews/R3b-threshold-proposal.md for proposals that
+# await the author's approval.
+
+[study]
+id = "synthetic-example"
+synthetic = true
+description = "Synthetic manifest for testing fl bench; contains no benchmark material."
+task_types = ["addition", "removal", "moved_or_reworded", "multi_year", "unchanged_control", "insufficient_evidence"]
+
+[snapshots]
+ids = ["SYN-SNAP-1", "SYN-SNAP-2", "SYN-SNAP-3"]
+
+[[questions]]
+id = "SYN-Q01"
+task_type = "addition"
+snapshots = ["SYN-SNAP-1"]
+
+[[questions]]
+id = "SYN-Q02"
+task_type = "removal"
+snapshots = ["SYN-SNAP-1"]
+
+[[questions]]
+id = "SYN-Q03"
+task_type = "moved_or_reworded"
+snapshots = ["SYN-SNAP-2"]
+
+[[questions]]
+id = "SYN-Q04"
+task_type = "multi_year"
+snapshots = ["SYN-SNAP-2", "SYN-SNAP-3"]
+
+[[questions]]
+id = "SYN-Q05"
+task_type = "unchanged_control"
+snapshots = ["SYN-SNAP-3"]
+
+[[questions]]
+id = "SYN-Q06"
+task_type = "insufficient_evidence"
+snapshots = ["SYN-SNAP-3"]
+
+# Conditions are fixed by SPEC §9.6; the loader checks the tool lists.
+[conditions.A]
+name = "Direct"
+evidence = "Original SEC filings supplied to the assistant"
+tools = []
+
+[conditions.B]
+name = "Extraction"
+evidence = "The same filings as searchable, cited passages via search and passage lookup only"
+tools = ["search_filings", "get_passage"]
+
+[conditions.C]
+name = "Full MCP"
+evidence = "B plus section comparison and paragraph history via MCP"
+tools = ["search_filings", "get_passage", "compare_sections", "get_paragraph_history"]
+
+# One tool-call budget, shared by B and C (SPEC §9.6). Omitted token budgets = unset.
+[budgets]
+time_limit_s = 900
+tool_calls = 12
+context_tokens = 100000
+output_tokens = 2000
+
+[protocol]
+repeats = 2
+order_seed = 20261220
+
+[blinding]
+seed = 4242
+code_length = 6
+extra_redact = ["Filing Lens"]
+
+[analysis]
+bootstrap_seed = 7
+bootstrap_resamples = 2000
+ci_level = 0.95
+
+# Assistants and capabilities are configurable placeholders, not claims about providers.
+[assistants.assistant_x]
+client = "Synthetic client X"
+provider_label = "Synthetic provider X"
+model_version = "synthetic-model-x"
+
+[assistants.assistant_x.capabilities]
+mcp = "yes"
+file_upload = "yes"
+context_limit_tokens = 128000
+tool_call_limit = 20
+
+[assistants.assistant_y]
+client = "Synthetic client Y"
+provider_label = "Synthetic provider Y"
+
+[assistants.assistant_y.capabilities]
+mcp = "unknown"
+file_upload = "yes"
+
+[assistants.assistant_y.unavailable]
+C = "synthetic example of a condition recorded as unavailable"
