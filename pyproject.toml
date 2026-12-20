@@ -27,6 +27,7 @@ dev = [
     "ruff",
     "mypy",
     "lxml-stubs>=0.5.1",
+    "pytest-cov>=7.1.0",
 ]
 
 [build-system]

@@ -56,8 +56,8 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 
 - [x] Run [GitHub Actions CI](.github/workflows/ci.yml) on pull requests and pushes to `main`. Check licensed data, lint, formatting, types, migrations and tests with PostgreSQL and pgvector.
 - [ ] Protect `main` and require passing CI before merging pull requests.
-- [ ] Report test coverage in CI so reviewers can spot untested changes.
-- [ ] Configure Dependabot updates for Python dependencies and GitHub Actions.
+- [x] Report test coverage in CI so reviewers can spot untested changes.
+- [x] Configure Dependabot updates for Python dependencies and GitHub Actions.
 - [ ] Enable CodeQL scanning and review the initial findings.
 
 ### R3 · Finish paragraph matching

@@ -45,4 +45,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run alembic upgrade head
-      - run: uv run pytest
+      - run: >-
+          uv run pytest --cov=filinglens
+          --cov-report=term-missing:skip-covered
+          --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
