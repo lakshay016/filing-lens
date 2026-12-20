@@ -1,0 +1,118 @@
+{
+  "excluded": {
+    "10-K/A": 7
+  },
+  "meta": {
+    "commit": "e29cc14ac46c5726b2675bf50919d74e871a4ad8-dirty",
+    "companies": 35,
+    "date_utc": "2026-12-20",
+    "parser_version": "6",
+    "universe": "t1_rag"
+  },
+  "reasons": {
+    "missing:1": 1,
+    "missing:1A": 1,
+    "missing:7": 1,
+    "short:1A": 2,
+    "short:7": 30,
+    "short:8": 114
+  },
+  "rows": [
+    {
+      "failed": 0,
+      "fetched": 31,
+      "filings": 31,
+      "fiscal_year": 2014,
+      "ok": 16,
+      "partial": 15
+    },
+    {
+      "failed": 0,
+      "fetched": 34,
+      "filings": 34,
+      "fiscal_year": 2015,
+      "ok": 18,
+      "partial": 16
+    },
+    {
+      "failed": 0,
+      "fetched": 34,
+      "filings": 34,
+      "fiscal_year": 2016,
+      "ok": 19,
+      "partial": 15
+    },
+    {
+      "failed": 0,
+      "fetched": 34,
+      "filings": 34,
+      "fiscal_year": 2017,
+      "ok": 21,
+      "partial": 13
+    },
+    {
+      "failed": 0,
+      "fetched": 34,
+      "filings": 34,
+      "fiscal_year": 2018,
+      "ok": 24,
+      "partial": 10
+    },
+    {
+      "failed": 0,
+      "fetched": 35,
+      "filings": 35,
+      "fiscal_year": 2019,
+      "ok": 26,
+      "partial": 9
+    },
+    {
+      "failed": 0,
+      "fetched": 35,
+      "filings": 35,
+      "fiscal_year": 2020,
+      "ok": 28,
+      "partial": 7
+    },
+    {
+      "failed": 0,
+      "fetched": 35,
+      "filings": 35,
+      "fiscal_year": 2021,
+      "ok": 28,
+      "partial": 7
+    },
+    {
+      "failed": 0,
+      "fetched": 35,
+      "filings": 35,
+      "fiscal_year": 2022,
+      "ok": 27,
+      "partial": 8
+    },
+    {
+      "failed": 0,
+      "fetched": 34,
+      "filings": 34,
+      "fiscal_year": 2023,
+      "ok": 28,
+      "partial": 6
+    },
+    {
+      "failed": 0,
+      "fetched": 34,
+      "filings": 34,
+      "fiscal_year": 2024,
+      "ok": 29,
+      "partial": 5
+    },
+    {
+      "failed": 0,
+      "fetched": 34,
+      "filings": 34,
+      "fiscal_year": 2025,
+      "ok": 29,
+      "partial": 5
+    }
+  ]
+}
