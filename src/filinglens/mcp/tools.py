@@ -525,9 +525,10 @@ def _resolve_ref(ctx: ToolContext, session: Session, ref: str) -> _Resolved:
         ).where(Paragraph.filing_id == filing.id, Paragraph.seq == pref.seq)
     ).first()
     stale = (
-        f"ref {ref!r} is stale: the filing was re-parsed and paragraph {pref.seq} no longer "
-        f"has that text (filing parser_version {filing.parser_version}, current "
-        f"PARSER_VERSION {PARSER_VERSION}); search again for a current ref"
+        f"ref {ref!r} is stale: paragraph {pref.seq} of {pref.accession} no longer has the "
+        f"text the ref was issued for (the filing was re-parsed or the ref was altered; "
+        f"filing parser_version {filing.parser_version}, current PARSER_VERSION "
+        f"{PARSER_VERSION}); search again for a current ref"
     )
     if found is None:
         raise ToolInputError(stale)
