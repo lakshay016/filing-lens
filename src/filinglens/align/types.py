@@ -83,5 +83,35 @@ class AlignConfig:
     max_gap_cells: int = 160_000  # 400 x 400
     band: int = 50
     max_sim_cells: int = 25_000_000  # refuse to build a bigger similarity matrix
-    enable_moves: bool = False  # task 1.8 implements and turns these on
-    enable_splitmerge: bool = False
+    enable_moves: bool = True  # Stage 3, within and across Items
+    enable_splitmerge: bool = True  # Stage 4
+
+
+@dataclass(frozen=True, slots=True)
+class Match:
+    """A 1-to-1 match between old list index ``i`` and new list index ``j`` of one Item."""
+
+    i: int
+    j: int
+    sim: float
+    stage: int
+    moved: bool
+
+
+@dataclass(slots=True)
+class ItemState:
+    """Mutable working state of one Item between the stages; not frozen."""
+
+    old: Sequence[Para]
+    new: Sequence[Para]
+    matches: list[Match]  # 1-to-1 matches so far
+    free_old: list[int]  # unmatched old indices, ascending
+    free_new: list[int]  # unmatched new indices, ascending
+    banded_gaps: int = 0  # Stage-2 gaps that fell back to the banded DP
+
+
+@dataclass(frozen=True, slots=True)
+class FilingAlignment:
+    item_edges: dict[str, list[Edge]]  # one entry per aligned Item, canonical Item order
+    cross_item_edges: list[Edge]  # label "moved", cross_item=True
+    banded_gaps: int = 0  # Stage-2 gaps that fell back to the banded DP, all Items
