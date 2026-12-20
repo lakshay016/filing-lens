@@ -1,0 +1,8 @@
+# Synthetic universe for the container smoke test (scripts/mcp_smoke_seed.py). It names one
+# fictional company that exists only in a throwaway CI or local database. Not a research universe.
+name = "smoke"
+forms = ["10-K"]
+fiscal_year_min = 2014
+fiscal_year_max = 2025
+store_raw = false
+ciks = [990201]

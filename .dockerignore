@@ -1,0 +1,23 @@
+# Allowlist: nothing enters the build context unless it is listed below. In particular no
+# .env, data/, .git, .venv, node_modules, tests, eval/, docs, scripts or holdings files.
+*
+
+!pyproject.toml
+!uv.lock
+!.python-version
+!src/
+!config/
+
+# Even inside the allowed folders
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/data
+**/*.parquet
+**/*.csv
+**/*.sas7bdat
+**/*.dta
+**/holdings.local.toml
+**/*.local.toml
+**/*.local.*

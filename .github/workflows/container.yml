@@ -1,0 +1,79 @@
+name: Container
+
+# Builds the MCP server image and smoke-tests it over stdio against synthetic data. Lint, type
+# and unit tests stay in ci.yml. Nothing is pushed anywhere: publishing is documented, disabled
+# (docs/reviews/R3a-container-publishing.md).
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - "src/**"
+      - "config/**"
+      - pyproject.toml
+      - uv.lock
+      - "scripts/mcp_smoke*.py"
+      - scripts/check_image.sh
+      - .github/workflows/container.yml
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: filinglens
+          POSTGRES_PASSWORD: filinglens
+          POSTGRES_DB: filinglens
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U filinglens -d filinglens"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      # Throwaway CI database (public defaults, not secrets). The container reaches it through
+      # host networking; the server accepts only a local database host.
+      FL_DATABASE_URL: postgresql://filinglens:filinglens@localhost:5433/filinglens
+      FL_LLM_MODE: replay
+      IMAGE: filinglens-mcp:ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      # The smoke client and the synthetic seed run from the project environment on the runner.
+      - run: uv sync --locked
+      - name: Migrate and seed the synthetic database
+        run: |
+          uv run alembic upgrade head
+          uv run python scripts/mcp_smoke_seed.py
+      - name: Build the image
+        run: docker build --tag "$IMAGE" .
+      - name: Report the image
+        run: |
+          docker image inspect "$IMAGE" --format 'size={{.Size}} bytes, user={{.Config.User}}'
+          docker run --rm --entrypoint fl "$IMAGE" version
+      - name: Check the image is non-root and holds no .env, data or dev packages
+        run: scripts/check_image.sh "$IMAGE"
+      - name: Smoke test, synthetic universe
+        run: >-
+          uv run python scripts/mcp_smoke.py --
+          docker run --rm -i --network host -e FL_DATABASE_URL "$IMAGE" --universe smoke
+      - name: Smoke test, default universe
+        run: >-
+          uv run python scripts/mcp_smoke.py --mode default-universe --
+          docker run --rm -i --network host -e FL_DATABASE_URL "$IMAGE"
