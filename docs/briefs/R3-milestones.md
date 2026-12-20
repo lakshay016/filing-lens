@@ -2,13 +2,13 @@
 
 Work in small milestones and check in with the author after each one. The lead (manager session) briefs, reviews every diff, reruns the checks and merges. Agents write the code. Parser v6 is on `main` (PR #21, `137ad0a`).
 
-## M1 · Foundations (not started)
+## M1 · Foundations (in progress)
 
 | Task | Agent | Notes |
 |---|---|---|
 | 1.6 `t1_rag` ingest, parse and coverage | Sonnet | `report.py`, `report_cli.py` and `fl report coverage` already exist from R3 dev. Refresh brief 1.6 so it only adds the universe, runs ingest/parse and writes the coverage section. Needs Docker and about 500 SEC requests at 8/s or fewer. |
-| 1.7 aligner stages 1–2 | Opus, medium effort | Pure library with synthetic and property tests. `filinglens.align` does not exist yet; `filinglens.compare` is the SequenceMatcher baseline and stays unchanged. Before dispatch, check the brief against parser v6 (Items 1A and 7 both supported) and decide what corpus the IDF is fitted on until `t1_rag` is parsed. |
-| CI: Dependabot and coverage report | Sonnet, low effort | Only `.github/` and `pyproject.toml`. Protecting `main` is a GitHub setting the author changes. |
+| 1.7 aligner stages 1–2 | Opus, medium effort | **Done**, `filinglens.align` (ALIGNER_VERSION 1). Pure library; no IDF has been fitted on real data. `filinglens.compare` stays the SequenceMatcher baseline. |
+| CI: Dependabot and coverage report | Sonnet, low effort | **Done**, PR #22. CI reports 92% line coverage. Protecting `main` is a GitHub setting the author changes. |
 
 **Universe draft needs a decision first.** `uv run fl universe draft-t1 --out data/t1_rag.draft.toml` (run December 19, local and ignored) matched 22 of 32 FinanceBench companies plus the 5 sample holdings. Open issues:
 
@@ -19,7 +19,7 @@ Work in small milestones and check in with the author after each one. The lead (
 
 ## M2 · Labelling ready
 
-- 1.8 moves, split/merge and document measures (Opus, medium), after 1.7 is reviewed and merged.
+- 1.8 moves, split/merge and document measures (Opus, medium). Review points carried from 1.7: SPEC §16 row (c) removes Stage-1 move candidates from the gaps and emits them as `moved` (1.7 leaves them in the gaps); `validate_edges` is strict about keys belonging to the given lists and must be relaxed for cross-Item moves; the IDF fit corpus is undecided until `t1_rag` is parsed.
 - 1.9 sampler and labelling tool (Sonnet), after 1.6. The tool must pre-fill exact-hash matches only. Exclude development companies from the sample.
 
 ## M3 · Author labelling and the evaluation harness

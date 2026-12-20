@@ -41,6 +41,11 @@ The first human study is R2. Arrange independent readers, collect must-see refer
 
 ## Log
 
+### 2026-12-19 — Aligner stages 1–2 (task 1.7)
+- `filinglens.align`: own TF-IDF (unseen terms kept), unique-hash anchors with patience LIS, gap DP with τ subtraction and a connected band, word diff, `align_item` and `validate_edges`. Written by an Opus agent; lead reviewed line by line.
+- 73 align tests including E1–E12 and six hypothesis properties; identical with `--hypothesis-seed=0` twice. Lead mutation check (anchors on non-unique hashes) fails 3 tests. 596 passed, 33 database tests skipped locally. Not yet run on real filings.
+- CI coverage and Dependabot merged (PR #22).
+
 ### 2026-12-19 — Neon tooling removed
 - The author approved deleting `neon.ts`, `package.json`, `package-lock.json` and `node_modules/`. They declared an unused storage bucket. The ignored `.neon` project link stays for the Neon CLI. The project uses only Neon Postgres, from slice 2.
 
