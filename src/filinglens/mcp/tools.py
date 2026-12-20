@@ -926,6 +926,7 @@ def get_paragraph_history(
             "passage": passage(r.company, r.filing, r.para),
             "direction": direction,
             "max_years": max_years,
+            "served_fiscal_years": years,
             "backward": None,
             "forward": None,
         }
