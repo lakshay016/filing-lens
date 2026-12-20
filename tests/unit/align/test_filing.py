@@ -18,6 +18,7 @@ from filinglens.align import (
     align_filing,
     validate_filing,
 )
+from filinglens.align.store import item_plan
 from tests.unit.align.helpers import stub_sim
 
 M0 = "Management discussion opening paragraph."
@@ -238,3 +239,36 @@ def test_validate_filing_non_aligned_item_key_at_most_once() -> None:
     )
     with pytest.raises(AlignmentError, match="old key 1 is in 2 edges"):
         validate_filing(old, new, ["7"], twice)
+
+
+# Item rows of a pair (brief 1.8, "Item rows"); pure, so tested here without a database
+@pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        ("ok", "ok", None),
+        ("missing", "ok", "item_missing_old"),
+        ("missing", "short", "item_missing_old"),
+        ("ok", "missing", "item_missing_new"),
+        ("short", "missing", "item_missing_new"),
+        ("short", "ok", "item_short_old"),
+        ("short", "short", "item_short_old"),
+        ("ok", "short", "item_short_new"),
+    ],
+)
+def test_item_plan_table(old: str, new: str, reason: str | None) -> None:
+    def notes(status: str) -> dict[str, object]:
+        return {"items": {} if status == "missing" else {"7": {"status": status}}}
+
+    assert item_plan(notes(old), notes(new)) == [("7", reason)]
+
+
+def test_item_plan_order_and_both_missing() -> None:
+    old = {"items": {"7": {"status": "ok"}, "1A": {"status": "ok"}, "10": {"status": "ok"}}}
+    new = {"items": {"7": {"status": "ok"}, "1": {"status": "ok"}, "10": {"status": "ok"}}}
+    assert item_plan(old, new) == [
+        ("1", "item_missing_old"),
+        ("1A", "item_missing_new"),
+        ("7", None),
+        ("10", None),
+    ]
+    assert item_plan({"items": {}}, {}) == []

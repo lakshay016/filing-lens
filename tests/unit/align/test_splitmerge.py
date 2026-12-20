@@ -167,7 +167,7 @@ def test_split_takes_the_larger_gain_then_the_lower_neighbour() -> None:
 def test_split_runs_before_merge_and_consumes_the_host() -> None:
     # old [o, H], new [N, f]; DP matches H <-> N. f could split from H, o could merge
     # into N; the split runs first and the host is then gone
-    o, h = "alpha bravo", "charlie delta echo"
+    o, h = "delta foxtrot", "charlie delta echo"  # o's tokens are all in n: a merge qualifies
     n, f = "charlie delta echo foxtrot", "charlie echo"
     sim = stub_sim({(h, n): 0.6, (h, f"{n} {f}"): 0.9, (f"{o} {h}", n): 0.9})
     edges = align_item(paras(o, h), paras(n, f), sim)
