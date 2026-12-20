@@ -17,10 +17,16 @@ Work in small milestones and check in with the author after each one. The lead (
 - AAPL, MSFT, XOM, JPM and COST are development companies (`t0_dev`). They may stay in `t1_rag` for coverage but must be excluded from the held-out alignment sample (§6.5 sampling, brief 1.9).
 - SPEC §6.5 strata include the 2006–2012 era, but `t1_rag` starts at fiscal 2014. Leave that era empty and record it in §16, unless the author widens the universe.
 
-## M2 · Labelling ready
+## M2 · Labelling ready (done December 20: 1.8 and 1.9 merged)
 
 - 1.8 moves, split/merge and document measures (Opus, medium). Review points carried from 1.7: SPEC §16 row (c) removes Stage-1 move candidates from the gaps and emits them as `moved` (1.7 leaves them in the gaps); `validate_edges` is strict about keys belonging to the given lists and must be relaxed for cross-Item moves; the IDF fit corpus is undecided until `t1_rag` is parsed.
 - 1.9 sampler and labelling tool (Sonnet), after 1.6. The tool must pre-fill exact-hash matches only. Exclude development companies from the sample.
+
+## Follow-ups found in M2
+
+- Parser: older JPM, XOM and COST filings (FY2014–2017) place the financial section under Item 15; the aligner reports thousands of cross-Item moves for those pairs. Items 1A and 7 of sampled pairs are unaffected (pairs need both Items `ok`).
+- Parser: some filings lose Item 1A sub-headings (AES, JNJ FY2020), which inflates the heading-change score used to list restructuring candidates.
+- Labeller: CodeQL flags two `py/stack-trace-exposure` alerts where the local server returns validation messages; return structured problem lists instead.
 
 ## M3 · Author labelling and the evaluation harness
 

@@ -41,6 +41,12 @@ The first human study is R2. Arrange independent readers, collect must-see refer
 
 ## Log
 
+### 2026-12-20 — Aligner stages 3–4, storage and `fl align` (task 1.8)
+- Moves within and across Items, split and merge (gains in integer micro-units), document measures, `alignment_pair`/`alignment_edge` storage and `fl align fit-idf | run | show`. `ALIGNER_VERSION` 2. Written by an Opus agent; lead reviewed every stage against the brief's traps.
+- 799 tests pass with local Postgres required; seeded property tests repeat. 18 agent mutation checks and one lead mutation (rollforward as split host) are caught.
+- `t0_dev` run with an IDF fitted on `t0_dev` (temporary): 55 pairs in 44.6 s, 0 banded gaps. Lead read 11 real `modified` edges, including the six lowest-similarity ones in Costco and Microsoft FY2023; all link the same paragraph.
+- Known limitations: older JPM, XOM and COST filings place financial text under Item 15, producing bursts of cross-Item moves (parser); section swaps with reworded paragraphs become added + deleted below the 0.80 move threshold; 1→3 splits are out of scope. Exxon FY2023 Item 1A rewords most paragraphs, so the brief's "over half unchanged" fixture check is replaced there by a near-verbatim check.
+
 ### 2026-12-20 — Labelling tool and alignment sample (task 1.9)
 - `fl label align` (local FastAPI page, offline, CSP `default-src 'none'`) pre-fills exact-hash matches only; the server derives every label and rejects invalid shapes; gold files save atomically. No module of the tool imports the aligner (source-scanning test; lead mutation check fails a test).
 - `fl eval alignment sample --universe t1_rag --seed 20261115 --write`: 293 candidate pairs after excluding development companies; 24 drawn across five SIC divisions, FY2015–2025; 15 restructuring candidates listed for the author. No gold file exists for any real pair.
