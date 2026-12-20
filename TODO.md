@@ -64,6 +64,9 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 
 - [x] Run coverage task 1.6 on `t1_rag` (35 companies, FY2014–2025): 92.2% of filings have Items 1A and 7 `ok` ([coverage](docs/RESULTS.md)).
 - [x] Labelling tool and sampler built (task 1.9). Seeded draw of 24 `t1_rag` pairs plus 15 restructuring candidates in `eval/alignment/sample.toml`; development companies excluded.
+- [x] Alignments stored for all 374 `t1_rag` pairs (task 1.8 merged; IDF `v1:738c08627687`; [run record](docs/reviews/R3-t1-alignment-run.md)). Predictions only.
+- [x] Evaluation harness built and tested on synthetic data (1.10 engineering part): metrics, baselines, ablations, pair bootstrap, `fl eval alignment run|tune`. Ready for labels.
+- [x] Labelling prep: [restructuring evidence and six suggested pairs](docs/reviews/R3-restructuring-candidates.md), workload estimate (about 4,800 paragraphs for 10 dev pairs), [labelling guide](eval/alignment/LABELLING-GUIDE.md).
 - [ ] [you] Pick 6 restructured pairs from `[[restructuring_candidates]]`, then run `fl eval alignment sample --assign-split` (see `eval/alignment/README.md`). Reserve unseen assistant benchmark cases separately.
 - [ ] [you] Prepare blind gold alignments.
 - [ ] Compare moves, rewordings, splits and merges against the verified v6 baseline and simple methods (1.7–1.10). Review ambiguous links and coverage gaps.
@@ -71,13 +74,14 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 
 ### R3a · Read-only MCP (§8.7)
 
-- [ ] Expose public filing search, passage lookup, section comparison and paragraph history using the shared engine. Keep inference in the user's assistant.
-- [ ] Verify exact wording, SEC citations, removals, ambiguous matches, gaps, pagination and parity with direct comparisons. Check that private data and writes are inaccessible.
-- [ ] Build and smoke-test the MCP server Docker image in CI.
+- [x] Expose public filing search, passage lookup, section comparison and paragraph history using the shared engine. Keep inference in the user's assistant. (`fl mcp serve`, PR #31)
+- [x] Verify exact wording, SEC citations, removals, gaps, pagination and parity with direct comparisons. Check that private data and writes are inaccessible. (Parity on t0_dev pairs, read-only tests; "uncertain matches" flag awaits an author decision.)
+- [x] Build and smoke-test the MCP server Docker image in CI. (PR #33, Container workflow)
 - [ ] Publish versioned images to a container registry from trusted releases.
 
 ### R3b · Benchmark ChatGPT and Claude (§9.6)
 
+- [x] Benchmark scaffolding (manifest, run records, blinding, scoring, paired comparisons) with synthetic fixtures only (PR #32). Thresholds are a [proposal](docs/reviews/R3b-threshold-proposal.md) awaiting approval.
 - [ ] Keep live assistant benchmarks manually triggered and outside routine CI. Use replay or fixtures for automated checks.
 - [ ] Check live MCP support and existing account limits for each assistant. Record unavailable conditions separately. No new spending.
 - [ ] Freeze unseen questions, independent cited answers, must-see changes, blinding, budgets, repeats and decision thresholds before running.

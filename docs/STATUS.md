@@ -4,7 +4,7 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** R3 milestone M1, planned in [R3-milestones](briefs/R3-milestones.md). First resolve the `t1_rag` universe draft, then dispatch the ingest, aligner stages 1–2 and CI tasks. The [v6 development baseline](reviews/R3-v6/README.md) is on `main`.
+- **Current task:** R3 milestone M3 waits on the author: choose six restructured pairs, assign the split, label the 10 dev pairs. Engineering for M3, R3a and R3b scaffolding is merged; see the [overnight handoff](reviews/R3-overnight-handoff.md).
 - **R2:** The [reader kit](reviews/R2-sessions/README.md) is ready. Readers are unavailable. Human reading time and usefulness remain unmeasured.
 - **R5:** [Retrieval pilot](reviews/R5-pilot.md) closed without scoring. Both methods selected identical passages on all 12 questions.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
@@ -40,6 +40,10 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-20 — Overnight queue: M3 engineering, R3a, R3b scaffolding
+- Merged #28 (1.8), #29 (labelling prep), #30 (alignment run record), #31 (MCP server), #32 (R3b scaffolding), #34 (labeller CodeQL fix), #35 (1.10 harness, synthetic only), #33 (container and CI smoke test). `main` at `394bb75`: 984 tests pass; 0 open CodeQL alerts.
+- Task 1.10 is ready for labels, not complete: no gold, tuning or held-out scoring exists. Decisions waiting on the author are listed in the [handoff](reviews/R3-overnight-handoff.md).
 
 ### 2026-12-20 — `t1_rag` alignments stored
 - IDF fitted on all 396,143 `t1_rag` paragraphs (`v1:738c08627687`, reproducible). All 374 consecutive pairs aligned in 269 s with spec default thresholds: 403,070 edges; Item 1A aligned in 370 pairs, Item 7 in 342. [Run record](reviews/R3-t1-alignment-run.md).
