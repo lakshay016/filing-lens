@@ -235,3 +235,21 @@ def test_read_sample_rejects_a_bad_split(tmp_path: Path) -> None:
     path.write_text(sample.dumps_sample(SampleFile(1, "u", "d", "6", (pair,))), encoding="utf-8")
     with pytest.raises(SampleError, match="split"):
         sample.read_sample(path)
+
+
+def test_read_errors_carry_problems_built_from_data(tmp_path: Path) -> None:
+    bad_toml = tmp_path / "bad.toml"
+    bad_toml.write_text("seed = [\n")
+    with pytest.raises(SampleError) as info:
+        sample.read_sample(bad_toml)
+    assert info.value.problems == [f"{bad_toml}: invalid TOML"]
+
+    missing = tmp_path / "missing.toml"
+    missing.write_text('seed = 1\nuniverse = "u"\n\n[[pairs]]\ncik = 1\n')
+    with pytest.raises(SampleError) as info:
+        sample.read_sample(missing)
+    assert info.value.problems[0].endswith("bad pair entry: missing field 'old_accession'")
+
+    with pytest.raises(SampleError) as info:
+        sample.read_sample(tmp_path / "absent.toml")
+    assert info.value.problems == [f"{tmp_path / 'absent.toml'}: cannot be read"]
