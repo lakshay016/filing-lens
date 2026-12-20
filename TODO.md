@@ -58,7 +58,7 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 - [ ] Protect `main` and require passing CI before merging pull requests.
 - [x] Report test coverage in CI so reviewers can spot untested changes.
 - [x] Configure Dependabot updates for Python dependencies and GitHub Actions.
-- [ ] Enable CodeQL scanning and review the initial findings.
+- [x] Enable CodeQL scanning (public repository, no cost) and review the initial findings.
 
 ### R3 · Finish paragraph matching
 
