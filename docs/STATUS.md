@@ -41,6 +41,11 @@ The first human study is R2. Arrange independent readers, collect must-see refer
 
 ## Log
 
+### 2026-12-20 — `t1_rag` ingested and parsed (task 1.6)
+- 36 companies, FY2014–2025: 409 original 10-Ks fetched (1.5 GB raw, 0 failed; repeat ingest fetched 0). Parser v6: 293 `ok`, 116 `partial`, 0 failed (71.6%).
+- Items 1A and 7 are both `ok` in 377 filings (92.2%), 324 of them outside the development companies. Most partial filings are Item 8 (114) or Item 7 (30) incorporated by reference to an exhibit; left partial per SPEC §16.
+- Coverage sections in `docs/RESULTS.md` are now named per universe; the archived `t0_dev` section is unchanged.
+
 ### 2026-12-19 — Aligner stages 1–2 (task 1.7)
 - `filinglens.align`: own TF-IDF (unseen terms kept), unique-hash anchors with patience LIS, gap DP with τ subtraction and a connected band, word diff, `align_item` and `validate_edges`. Written by an Opus agent; lead reviewed line by line.
 - 73 align tests including E1–E12 and six hypothesis properties; identical with `--hypothesis-seed=0` twice. Lead mutation check (anchors on non-unique hashes) fails 3 tests. 596 passed, 33 database tests skipped locally. Not yet run on real filings.
