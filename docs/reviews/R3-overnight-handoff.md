@@ -59,6 +59,10 @@ Read from the original filings ([evidence and SEC links](R3-restructuring-candid
 5. Protect `main` in GitHub settings (still open).
 6. Parser follow-up: older JPM, XOM and COST filings place the financial section under Item 15. Fixing it bumps `PARSER_VERSION`, re-parses, re-aligns and invalidates MCP refs; do it before labelling or not until after task 1.11.
 
+## Labeller dry run (after the handoff)
+
+The lead ran `fl label align` on a scratch sample holding one development pair (Apple FY2022→2023; gold written to a scratch folder, not `eval/alignment/gold/`). Pre-fill, a 1-to-1 link and autosave worked. Found and fixed: at a 1,024 px window the two columns grew to 9,228 px each, pushing the new filing off screen. Sample-file errors in the tool show their specific cause again (missing field, invalid TOML, unreadable file) without exception text.
+
 ## 9. Next steps
 
 ```sh

@@ -28,7 +28,10 @@ def test_committed_config_holds_the_spec_defaults() -> None:
         0.10,
         0.80,
     )
-    assert cfg == AlignConfig()
+    # `fl align run` uses the AlignConfig() defaults, not this file. If tuning rewrites
+    # config/align.toml, this fails on purpose: bump ALIGNER_VERSION, make `fl align run`
+    # read the file (or update the defaults) and re-align, in one change.
+    assert cfg == AlignConfig(), "config/align.toml differs from the aligner defaults"
     assert ALIGNER_VERSION == "2"
 
 

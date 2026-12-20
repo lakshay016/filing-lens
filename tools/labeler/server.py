@@ -9,7 +9,6 @@ result before an atomic write.
 from __future__ import annotations
 
 import contextlib
-import logging
 import threading
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -25,8 +24,6 @@ from sqlalchemy.orm import Session
 from filinglens.db.session import make_engine
 from filinglens.db.session import session_factory as make_session_factory
 from filinglens.evalalign import gold, sample
-
-logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -106,8 +103,7 @@ def create_app(
         try:
             current = sample.read_sample(sample_path)
         except sample.SampleError as exc:
-            logger.warning("sample file unreadable: %s", exc)
-            raise HTTPException(404, "the sample file cannot be read") from exc
+            raise HTTPException(404, "; ".join(exc.problems)) from exc
         for pair in current.pairs:
             if pair.old_accession == old and pair.new_accession == new:
                 if pair.split == "test" and not include_test:
@@ -142,8 +138,7 @@ def create_app(
         try:
             current = sample.read_sample(sample_path)
         except sample.SampleError as exc:
-            logger.warning("sample file unreadable: %s", exc)
-            raise HTTPException(404, "the sample file cannot be read") from exc
+            raise HTTPException(404, "; ".join(exc.problems)) from exc
         out: list[dict[str, Any]] = []
         with open_session() as session:
             for pair in current.pairs:

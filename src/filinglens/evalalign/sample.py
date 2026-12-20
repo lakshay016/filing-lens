@@ -37,7 +37,22 @@ RESTRUCTURING_LISTED = 15
 
 
 class SampleError(ValueError):
-    """The sample cannot be drawn, read or split as asked."""
+    """The sample cannot be drawn, read or split as asked.
+
+    ``problems`` holds the message(s) as plain strings built from data (paths, field
+    names, counts), never from another exception's text, so the labelling server can
+    show them without exposing exception internals.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.problems: list[str] = [message]
+
+
+def _field_problem(exc: Exception) -> str:
+    if isinstance(exc, KeyError) and exc.args:
+        return f"missing field {str(exc.args[0])!r}"
+    return "a field has the wrong type or value"
 
 
 @dataclass(frozen=True, slots=True)
@@ -421,15 +436,17 @@ def _read_pair(raw: Mapping[str, Any], where: str) -> SamplePair:
             heading_change_score=float(score) if score is not None else None,
         )
     except (KeyError, TypeError, ValueError) as exc:
-        raise SampleError(f"{where}: bad pair entry: {exc!r}") from exc
+        raise SampleError(f"{where}: bad pair entry: {_field_problem(exc)}") from exc
 
 
 def read_sample(path: Path) -> SampleFile:
     try:
         with path.open("rb") as handle:
             data = tomllib.load(handle)
-    except (OSError, tomllib.TOMLDecodeError) as exc:
-        raise SampleError(f"{path}: {exc}") from exc
+    except OSError as exc:
+        raise SampleError(f"{path}: cannot be read") from exc
+    except tomllib.TOMLDecodeError as exc:
+        raise SampleError(f"{path}: invalid TOML") from exc
     pairs = tuple(_read_pair(p, str(path)) for p in data.get("pairs", []))
     cands = tuple(_read_pair(p, str(path)) for p in data.get("restructuring_candidates", []))
     for pair in pairs:
@@ -446,4 +463,4 @@ def read_sample(path: Path) -> SampleFile:
             exclude_universes=tuple(str(u) for u in data.get("exclude_universes", [])),
         )
     except (KeyError, TypeError, ValueError) as exc:
-        raise SampleError(f"{path}: bad header: {exc!r}") from exc
+        raise SampleError(f"{path}: bad header: {_field_problem(exc)}") from exc
