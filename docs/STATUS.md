@@ -4,7 +4,7 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** Select held-out companies and plan independent alignment labels before tuning. The [v6 development baseline](reviews/R3-v6/README.md) covers all 35 annual pairs for each of Items 1A and 7.
+- **Current task:** R3 milestone M1, planned in [R3-milestones](briefs/R3-milestones.md). First resolve the `t1_rag` universe draft, then dispatch the ingest, aligner stages 1–2 and CI tasks. The [v6 development baseline](reviews/R3-v6/README.md) is on `main`.
 - **R2:** The [reader kit](reviews/R2-sessions/README.md) is ready. Readers are unavailable. Human reading time and usefulness remain unmeasured.
 - **R5:** [Retrieval pilot](reviews/R5-pilot.md) closed without scoring. Both methods selected identical passages on all 12 questions.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
