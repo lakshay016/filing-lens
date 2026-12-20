@@ -51,8 +51,8 @@ button.primary { background: var(--sel); border-color: var(--sel); color: #fff; 
 #message.bad { color: var(--bad); }
 #message.good { color: var(--good); }
 
-#panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
-.column { display: flex; flex-direction: column; min-height: 0; }
+#panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px; }
+.column { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .colhead { display: flex; align-items: center; gap: 8px; padding: 2px 2px 6px; }
 .colhead input { flex: 1; min-width: 0; padding: 2px 6px; }
 .scroll {
