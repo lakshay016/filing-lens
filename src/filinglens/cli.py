@@ -14,6 +14,7 @@ from filinglens.config import get_settings
 from filinglens.db import cli as db_cli
 from filinglens.edgar import cli as edgar_cli
 from filinglens.evalalign import cli as evalalign_cli
+from filinglens.mcp import cli as mcp_cli
 from filinglens.parse import cli as parse_cli
 from filinglens.r5 import cli as r5_cli
 
@@ -31,6 +32,7 @@ app.add_typer(report_cli.app, name="report")
 app.add_typer(evalalign_cli.eval_app, name="eval")
 app.add_typer(evalalign_cli.label_app, name="label")
 app.add_typer(align_cli.app, name="align")
+app.add_typer(mcp_cli.app, name="mcp")
 
 
 @app.callback()
