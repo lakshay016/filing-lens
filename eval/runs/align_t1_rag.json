@@ -1,0 +1,42 @@
+{
+  "aligner_version": "2",
+  "banded_gaps": 0,
+  "code_commit": "6bbffa5",
+  "config": {
+    "move_threshold": 0.8,
+    "split_containment": 0.8,
+    "split_gain": 0.1,
+    "tau": 0.5
+  },
+  "cross_item_moves": 4975,
+  "date": "2026-12-20",
+  "edges": {
+    "added": 59177,
+    "deleted": 60250,
+    "merged": 3228,
+    "modified": 102553,
+    "moved": 12445,
+    "rollforward": 38039,
+    "split": 3378,
+    "unchanged": 124000
+  },
+  "eligible": 374,
+  "idf_n_docs": 396143,
+  "idf_sha256": "642b4fb62391efc8e2fbfa9499d710639eb2f7f8c71bd7d6fd4de175d2d812a7",
+  "idf_terms": 577712,
+  "idf_version": "v1:738c08627687",
+  "items_aligned": {
+    "1A": 370,
+    "7": 342
+  },
+  "items_not_aligned_1A_7": {
+    "item_missing_new": 2,
+    "item_missing_old": 2,
+    "item_short_old": 32
+  },
+  "pairs": 374,
+  "parser_version": "6",
+  "seconds_align": 269.2,
+  "seconds_fit": 84,
+  "universe": "t1_rag"
+}
