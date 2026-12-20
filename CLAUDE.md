@@ -60,6 +60,6 @@
 
 ## Files that are not part of the design
 
-`neon.ts`, `package.json`, `package-lock.json`, `node_modules/` and `.neon` were created
-by Neon's setup tooling. The project uses only Neon's Postgres, from slice 2. Leave
-these alone unless the author asks; do not build on them.
+`.neon` links this folder to the Neon project for the Neon CLI. The other files from
+Neon's setup tooling were removed on 2026-12-19. The project uses only Neon's Postgres,
+from slice 2. Do not add Neon's JavaScript tooling back.

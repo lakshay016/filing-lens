@@ -211,13 +211,14 @@ def _render_data_table(rows: list[list[str]]) -> str | None:
         tokens: list[str] = []
         prefix = ""
         for cell in row:
-            if cell == "$":
-                prefix = "$"
-            elif cell in ("%", ")"):
+            if cell in ("$", "(", "$(", "($"):
+                prefix += cell
+            elif cell in ("%", ")", ")%", "%)"):
                 if tokens:
                     tokens[-1] += cell
             elif _is_dash_cell(cell):
-                tokens.append("\u2014")  # a zero or n/a value keeps its column
+                currency = "$" if "$" in cell else ""
+                tokens.append(prefix + currency + "\u2014")
                 prefix = ""
             elif not _is_empty_cell(cell):
                 tokens.append(prefix + cell)
@@ -375,7 +376,7 @@ def _merge_lone_bullets(raws: list[_Raw]) -> list[_Raw]:
 
 def _remove_furniture(items: list[tuple[_Raw, bool]]) -> list[tuple[_Raw, bool]]:
     masked = Counter(
-        _DIGITS_RE.sub("#", raw.text.lower())
+        _DIGITS_RE.sub("#", raw.text)
         for raw, _ in items
         if not raw.is_table and len(raw.text) <= _REPEAT_MAX_LEN
     )
@@ -391,7 +392,10 @@ def _remove_furniture(items: list[tuple[_Raw, bool]]) -> list[tuple[_Raw, bool]]
             len(text) <= _REPEAT_MAX_LEN
             and not is_list
             and not _ITEM_EXEMPT_RE.match(text)
-            and masked[_DIGITS_RE.sub("#", text.lower())] >= _REPEAT_MIN_COUNT
+            # Year labels introduce comparisons. Case distinguishes an uppercase
+            # subsection from the same words repeated in navigation links.
+            and not re.fullmatch(r"(?:19|20)\d{2}", text)
+            and masked[_DIGITS_RE.sub("#", text)] >= _REPEAT_MIN_COUNT
         ):
             continue
         kept.append((raw, is_list))

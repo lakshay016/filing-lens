@@ -4,16 +4,13 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Now
 
-- **Current task:** R5 retrieval experiment (2026-12-10). Harness implemented and reviewed;
-  next the 12 blind A/B packets, then the author's judgments. Human reading time and
-  usefulness remain unmeasured.
+- **Current task:** Select held-out companies and plan independent alignment labels before tuning. The [v6 development baseline](reviews/R3-v6/README.md) covers all 35 annual pairs for each of Items 1A and 7.
+- **R2:** The [reader kit](reviews/R2-sessions/README.md) is ready. Readers are unavailable. Human reading time and usefulness remain unmeasured.
+- **R5:** [Retrieval pilot](reviews/R5-pilot.md) closed without scoring. Both methods selected identical passages on all 12 questions.
 - **Next design review:** after R2 reader sessions, bring per-reader times, source-linked must-see changes found and missed, and distracting alerts for both workflows. Escalate earlier if the corrections change the substantive output on the XOM example.
-- **Lead:** Opus 5.5 from 2026-11-17.
 - **Author setup:** done. `.env` uses port 5433 and the pre-commit guard is installed
   (2026-11-17).
-- **Blockers:** none. `uv` 0.13.8 with Python 3.12.16 and Docker 29.9.3 (daemon running)
-  were verified on 2026-11-15.
-- **Lead:** Fable 5.2 until 2026-11-16, then Opus 5.5, working from `docs/briefs/`.
+- **Needed for R2:** independent must-see references and readers for timed sessions.
 
 ## Setup checklist
 
@@ -33,9 +30,8 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 
 ## Open questions for the author
 
-- Remove the Neon tooling files (`neon.ts`, `package.json`, `package-lock.json`,
-  `node_modules/`)? They declare an object-storage bucket the project does not use.
-  The `AWS_*` lines in `.env` belong to the same unused feature.
+- The unused `AWS_*` lines in `.env` belonged to Neon's object-storage bucket. The author
+  removes them by hand. Check the Neon dashboard for an unused `assets` bucket.
 - Ask the U of T library whether CRSP through CHASS avoids the WRDS between-term
   blackout (SPEC §16.1). Not urgent.
 
@@ -44,6 +40,28 @@ Updated by whoever finishes a task. Newest entry at the top of the log.
 The first human study is R2. Arrange independent readers, collect must-see references and observe timed tasks. Later, select the broader evaluation companies and supply blind gold alignments. Classifier labels are conditional on the ranking review.
 
 ## Log
+
+### 2026-12-19 — Neon tooling removed
+- The author approved deleting `neon.ts`, `package.json`, `package-lock.json` and `node_modules/`. They declared an unused storage bucket. The ignored `.neon` project link stays for the Neon CLI. The project uses only Neon Postgres, from slice 2.
+
+### 2026-12-19 — R3 extraction verified and baseline rerun
+- Parser v6 reproduced 40/40 OK filings and 80/80 passing [source checks](reviews/R3-v6/extraction.md). Both [matching reports](reviews/R3-v6/README.md) reproduced with zero exclusions. All 556 tests passed with local Postgres.
+- Item 8 received structural checks only. The matcher is unchanged. Matching accuracy and reader outcomes remain unmeasured.
+
+### 2026-12-13 — R3 development cohort and baseline
+- [Coverage](RESULTS.md) for five companies over FY2018–25. All 40 filings fetched, 24 ok and 16 partial. Repeat ingest fetched zero documents.
+- [Source checks](reviews/R3-dev/extraction.md) reproduced byte for byte. Of 80 sections, 38 passed. Kept failures visible and the matcher unchanged. All 524 tests passed with local Postgres.
+
+### 2026-12-13 — Reader materials and development checks
+- Verified four originals and both frozen comparison pages against the R2 pilot hashes. Built five separate archives locally. No sessions have taken place.
+- Inspected the four consecutive pairs in the R5 development snapshot. Two Apple passages have identical text in both years but no link. Microsoft's FY2022–23 pair has 49 earlier and 39 later paragraphs in ambiguous groups. These are observations about the baseline, not accuracy estimates.
+
+### 2026-12-13 — R5 retrieval pilot reviewed
+- PRs #19 and #20 merged. The December 10 run at `52fcfa4` generated 12 packets from
+  596 Item 1A paragraphs. The independent rerun reproduced every packet and the audit passed.
+- Both methods retrieved the same evidence on all six single-year and all six multi-year
+  questions. The sheet remains blank and the key sealed. [Results and limits](reviews/R5-pilot.md).
+- Verification at `52fcfa4` passed all 480 tests with local Postgres, Ruff lint and formatting, and mypy.
 
 ### 2026-12-10 — R5 retrieval harness (overnight)
 - FY2021 Apple and Microsoft filings parsed at parser v5. Item 1A extraction checks, all PASS with

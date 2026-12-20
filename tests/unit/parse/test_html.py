@@ -172,6 +172,11 @@ def test_repeated_running_header_removed() -> None:
     assert all(t.startswith("Body") for t in out)
 
 
+def test_year_labels_and_distinct_heading_survive_repeated_links() -> None:
+    source = "<p>Corporate</p><p>2021</p>" * 6 + "<p>CORPORATE</p>"
+    assert texts(source) == ["2021"] * 6 + ["CORPORATE"]
+
+
 def test_repeated_item_line_and_list_items_kept() -> None:
     repeated = "".join(
         "<p>Item 1A. Risk Factors</p><p>Filler paragraph here.</p>" for _ in range(5)
@@ -264,9 +269,20 @@ def test_dash_cells_are_values_and_keep_their_column() -> None:
     )
     (block,) = blocks(table)
     assert block.text.splitlines() == [
-        "Cash | $28,359 | \u2014 | \u2014 | $28,359",
+        "Cash | $28,359 | $\u2014 | $\u2014 | $28,359",
         "Other | \u2014 | \u2014 | 4 | 5 | 6",
     ]
+
+
+def test_split_table_signs_units_and_currency_are_retained() -> None:
+    table = (
+        "<table>"
+        + _row("Growth", "(8", ")%", "(", "4", "%)", "$—")
+        + _row("Cash", "$", "(", "12", ")", "10", "17")
+        + "</table>"
+    )
+    (block,) = blocks(table)
+    assert block.text.splitlines() == ["Growth | (8)% | (4%) | $—", "Cash | $(12) | 10 | 17"]
 
 
 # ---- risk-factor titles: paragraphs that also head what follows --------------------------------

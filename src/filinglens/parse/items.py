@@ -21,11 +21,12 @@ import re
 import unicodedata
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any, Literal
 
 from filinglens.parse.html import Block
+from filinglens.parse.relocated import locate
 
 ITEM_ORDER = (
     "1", "1A", "1B", "1C", "2", "3", "4", "5", "6", "7", "7A", "8",
@@ -60,10 +61,10 @@ class Candidate:
 @dataclass(frozen=True, slots=True)
 class Section:
     item: str  # an ITEM_ORDER code or "front"
-    heading_index: int | None  # block index of the Item heading; None for front
+    heading_index: int | None  # None for front and continuation spans
     start: int  # first block index of the body
     end: int  # one past the last block index
-    chars: int  # total characters of text and table blocks in the body
+    chars: int  # whole Item on the heading, local block count in characters on continuations
     combined: tuple[str, ...]  # other codes sharing this section
 
 
@@ -202,6 +203,53 @@ def _chars(blocks: Sequence[Block], start: int, end: int) -> int:
     return sum(len(b.text) for b in blocks[start:end])
 
 
+def _relocate(
+    blocks: Sequence[Block], sections: list[Section], items: dict[str, dict[str, Any]]
+) -> list[Section]:
+    """Partition the final Item in source order, keeping each original pointer in place."""
+    if not sections or sections[-1].item not in ("15", "16") or sections[-1].combined:
+        return sections
+    pointers = {
+        s.item: " ".join(b.text for b in blocks[s.start : s.end])
+        for s in sections
+        if s.item in ("7", "8") and s.chars < ITEM_MIN_CHARS and not s.combined
+    }
+    if len(pointers) != 2:
+        return sections
+    host = sections[-1]
+    try:
+        ranges = locate(blocks, host.start, pointers["7"], pointers["8"], ITEM_MIN_CHARS)
+    except ValueError as exc:
+        for code in pointers:
+            items[code]["relocation_error"] = str(exc)
+        return sections
+    if not ranges:
+        return sections
+    parts: list[Section] = []
+    cursor = host.start
+    spans = sorted((a, b, code) for code, ranges_ in ranges.items() for a, b in ranges_)
+    for start, end, code in spans:
+        if cursor < start:
+            parts.append(Section(host.item, None, cursor, start, _chars(blocks, cursor, start), ()))
+        chars = _chars(blocks, start, end)
+        parts.append(Section(code, None, start, end, chars, ()))
+        items[host.item]["chars"] -= chars
+        items[host.item]["n_blocks"] -= end - start
+        items[code]["chars"] += chars
+        items[code]["n_blocks"] += end - start
+        items[code]["status"] = "ok"
+        items[code].setdefault("relocated_ranges", []).append([start, end])
+        cursor = end
+    if cursor < host.end:
+        parts.append(
+            Section(host.item, None, cursor, host.end, _chars(blocks, cursor, host.end), ())
+        )
+    parts[0] = replace(host, end=parts[0].end, chars=items[host.item]["chars"])
+    return [
+        replace(s, chars=items[s.item]["chars"]) if s.item in ranges else s for s in sections[:-1]
+    ] + parts
+
+
 def segment(blocks: Sequence[Block], period_of_report: date | None) -> Segmentation:
     screened = _screen(blocks)
     candidates = _with_gains(blocks, screened.found)
@@ -246,6 +294,7 @@ def segment(blocks: Sequence[Block], period_of_report: date | None) -> Segmentat
             for code in section.combined:
                 items[code] = {"status": "ok", "combined_into": section.item}
 
+    sections = _relocate(blocks, sections, items)
     reasons: list[str] = []
     status: Literal["ok", "partial", "failed"]
     if len(items) < 3:

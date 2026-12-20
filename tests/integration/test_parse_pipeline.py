@@ -57,7 +57,7 @@ def test_parse_filing_sets_status_notes_version(db_session: Session, tmp_path: P
     seg = parse_filing(db_session, filing, tmp_path)
     assert seg is not None and seg.status == "ok"
     assert filing.parse_status == "ok"
-    assert filing.parser_version == PARSER_VERSION == "5"
+    assert filing.parser_version == PARSER_VERSION == "6"
     assert filing.parse_notes["status_reasons"] == []
     assert filing.parse_notes["items"]["1A"]["chars"] > 20_000
     assert filing.parse_notes["items"]["7"]["heading"].startswith("Item 7.")
@@ -125,8 +125,8 @@ def test_report(db_session: Session, factory: sessionmaker[Session], tmp_path: P
     text = build_report(db_session, [CIK])
     lines = text.splitlines()
     assert lines[0].split() == ["fiscal", "year", "filings", "ok", "partial", "failed", "%", "ok"]
-    assert lines[1].split() == ["2023", "3", "1", "1", "1", "33.3%"]
+    assert lines[1].split() == ["2023", "3", "2", "0", "1", "66.7%"]
     assert lines[2].split()[:2] == ["total", "3"]
     assert "(1 fetched filings not parsed yet)" in text
-    assert "status reasons" in text and "not_html" in text and "short:7" in text
+    assert "status reasons" in text and "not_html" in text and "short:7" not in text
     assert "0000000000-23-000011  Apple Inc.  FY2023  failed  not_html" in text

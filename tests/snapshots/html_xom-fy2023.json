@@ -2,7 +2,7 @@
   "blocks_by_kind": {
     "heading": 300,
     "table": 117,
-    "text": 785
+    "text": 794
   },
   "first_15_tables": [
     [
@@ -329,6 +329,6 @@
     "3": 187,
     "4": 18
   },
-  "sha1_of_block_texts": "5fc44af62a7ac5107fb467f758b74feda32b4355",
-  "total_chars": 425649
+  "sha1_of_block_texts": "eaa3fdbe0d8cd890915f00b0184e999b1577e760",
+  "total_chars": 425685
 }

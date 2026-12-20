@@ -65,7 +65,18 @@ def _section_paragraphs(
             level = TITLE_LEVEL if block.is_title else block.level
             while stack and stack[-1][0] >= level:
                 stack.pop()
-            if block.is_title:
+            # A standalone bold risk statement can be immediately displaced by a
+            # same-level subsection. Keep its text without changing the body's path.
+            displaced_risk = (
+                section.item == "1A"
+                and block.level == 3
+                and block.text.endswith(".")
+                and index + 1 < section.end
+                and blocks[index + 1].kind == "heading"
+                and blocks[index + 1].level == 3
+                and not blocks[index + 1].is_title
+            )
+            if block.is_title or displaced_risk:
                 emit(block.text, False)  # compared like any paragraph, under its category
             stack.append((level, block.text))
         elif block.kind == "table":

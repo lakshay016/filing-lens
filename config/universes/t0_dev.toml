@@ -1,0 +1,9 @@
+# Development only. Apple, Microsoft, Exxon Mobil, JPMorgan Chase and Costco.
+# Freeze through 2025 so later filings cannot change the cohort.
+name = "t0_dev"
+forms = ["10-K"]
+fiscal_year_min = 2018
+fiscal_year_max = 2025
+store_raw = true
+tickers = []
+ciks = [320193, 789019, 34088, 19617, 909832]

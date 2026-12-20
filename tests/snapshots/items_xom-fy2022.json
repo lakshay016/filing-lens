@@ -2,8 +2,8 @@
   [
     "front",
     null,
-    5177,
-    62,
+    5181,
+    63,
     []
   ],
   [
@@ -58,7 +58,7 @@
   [
     "7",
     "ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
-    170,
+    115689,
     1,
     []
   ],
@@ -72,7 +72,7 @@
   [
     "8",
     "ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA",
-    673,
+    175916,
     5,
     []
   ],
@@ -149,8 +149,43 @@
   [
     "16",
     "ITEM 16. FORM 10-K SUMMARY",
-    304389,
-    754,
+    13659,
+    8,
+    []
+  ],
+  [
+    "8",
+    null,
+    12203,
+    23,
+    []
+  ],
+  [
+    "7",
+    null,
+    115519,
+    333,
+    []
+  ],
+  [
+    "16",
+    null,
+    1165,
+    11,
+    []
+  ],
+  [
+    "8",
+    null,
+    163040,
+    292,
+    []
+  ],
+  [
+    "16",
+    null,
+    6294,
+    95,
     []
   ]
 ]
