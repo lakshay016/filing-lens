@@ -41,6 +41,11 @@ The first human study is R2. Arrange independent readers, collect must-see refer
 
 ## Log
 
+### 2026-12-20 — Labelling tool and alignment sample (task 1.9)
+- `fl label align` (local FastAPI page, offline, CSP `default-src 'none'`) pre-fills exact-hash matches only; the server derives every label and rejects invalid shapes; gold files save atomically. No module of the tool imports the aligner (source-scanning test; lead mutation check fails a test).
+- `fl eval alignment sample --universe t1_rag --seed 20261115 --write`: 293 candidate pairs after excluding development companies; 24 drawn across five SIC divisions, FY2015–2025; 15 restructuring candidates listed for the author. No gold file exists for any real pair.
+- 686 tests passed with local Postgres required. Test pairs are refused by the tool unless `--include-test`.
+
 ### 2026-12-20 — `t1_rag` ingested and parsed (task 1.6)
 - 36 companies, FY2014–2025: 409 original 10-Ks fetched (1.5 GB raw, 0 failed; repeat ingest fetched 0). Parser v6: 293 `ok`, 116 `partial`, 0 failed (71.6%).
 - Items 1A and 7 are both `ok` in 377 filings (92.2%), 324 of them outside the development companies. Most partial filings are Item 8 (114) or Item 7 (30) incorporated by reference to an exhibit; left partial per SPEC §16.
