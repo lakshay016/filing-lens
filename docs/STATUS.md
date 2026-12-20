@@ -41,6 +41,10 @@ The first human study is R2. Arrange independent readers, collect must-see refer
 
 ## Log
 
+### 2026-12-20 — `t1_rag` alignments stored
+- IDF fitted on all 396,143 `t1_rag` paragraphs (`v1:738c08627687`, reproducible). All 374 consecutive pairs aligned in 269 s with spec default thresholds: 403,070 edges; Item 1A aligned in 370 pairs, Item 7 in 342. [Run record](reviews/R3-t1-alignment-run.md).
+- Every Item 1A and 7 paragraph is in exactly one edge; forced re-alignment reproduces edges byte for byte. These are predictions, not accuracy.
+
 ### 2026-12-20 — Aligner stages 3–4, storage and `fl align` (task 1.8)
 - Moves within and across Items, split and merge (gains in integer micro-units), document measures, `alignment_pair`/`alignment_edge` storage and `fl align fit-idf | run | show`. `ALIGNER_VERSION` 2. Written by an Opus agent; lead reviewed every stage against the brief's traps.
 - 799 tests pass with local Postgres required; seeded property tests repeat. 18 agent mutation checks and one lead mutation (rollforward as split host) are caught.
@@ -53,7 +57,7 @@ The first human study is R2. Arrange independent readers, collect must-see refer
 - 686 tests passed with local Postgres required. Test pairs are refused by the tool unless `--include-test`.
 
 ### 2026-12-20 — `t1_rag` ingested and parsed (task 1.6)
-- 36 companies, FY2014–2025: 409 original 10-Ks fetched (1.5 GB raw, 0 failed; repeat ingest fetched 0). Parser v6: 293 `ok`, 116 `partial`, 0 failed (71.6%).
+- 35 companies, FY2014–2025: 409 original 10-Ks fetched (1.5 GB raw, 0 failed; repeat ingest fetched 0). Parser v6: 293 `ok`, 116 `partial`, 0 failed (71.6%).
 - Items 1A and 7 are both `ok` in 377 filings (92.2%), 324 of them outside the development companies. Most partial filings are Item 8 (114) or Item 7 (30) incorporated by reference to an exhibit; left partial per SPEC §16.
 - Coverage sections in `docs/RESULTS.md` are now named per universe; the archived `t0_dev` section is unchanged.
 
