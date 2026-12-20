@@ -191,3 +191,50 @@ def render_coverage(
         ]
     )
     return "\n".join(lines)
+
+
+ALIGNMENT_METHOD_NAMES: dict[str, str] = {
+    "full": "Full algorithm",
+    "difflib": "Baseline: difflib",
+    "greedy": "Baseline: greedy best match",
+    "no_moves": "Ablation: no Stage 3 (moves)",
+    "no_splitmerge": "Ablation: no Stage 4 (split/merge)",
+    "stages12": "Ablation: Stages 1-2 only",
+}
+
+
+def _with_ci(value: float, ci: Sequence[float]) -> str:
+    return f"{value:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
+
+
+def render_alignment(record: Mapping[str, Any]) -> str:
+    """The ``alignment-dev`` section of ``docs/RESULTS.md`` from a result file of
+    ``fl eval alignment run`` (task 1.10): one row per method."""
+    versions, git, boot = record["versions"], record["git"], record["bootstrap"]
+    lines = [
+        f"## Alignment on the {record['split']} split",
+        "",
+        f"Run `{record['run_id']}` · {record['sample']['n_pairs']} {record['split']} pairs · "
+        f"Items {' and '.join(record['items'])} · {record['created_utc']} · "
+        f"commit `{git['short']}` · parser v{versions['parser']} · "
+        f"aligner v{versions['aligner']} · IDF `{versions['idf']}`",
+        "",
+        "Development pairs are the data the thresholds are tuned on; these are not "
+        "held-out results. The headline is the non-identical columns (edges not labelled "
+        f"`unchanged`). Intervals: 95% bootstrap over {boot['unit']}s, "
+        f"{boot['n_resamples']} resamples, seed {boot['seed']}.",
+        "",
+        "| Method | Non-identical precision | Non-identical recall | Non-identical F1 "
+        "| All-edge F1 | Label accuracy |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for method, res in record["results"].items():
+        ni, all_ = res["non_identical"], res["all"]
+        lines.append(
+            f"| {ALIGNMENT_METHOD_NAMES.get(method, method)} "
+            f"| {_with_ci(ni['precision'], ni['ci']['precision'])} "
+            f"| {_with_ci(ni['recall'], ni['ci']['recall'])} "
+            f"| {_with_ci(ni['f1'], ni['ci']['f1'])} "
+            f"| {all_['f1']:.3f} | {res['label_accuracy']:.3f} |"
+        )
+    return "\n".join(lines)

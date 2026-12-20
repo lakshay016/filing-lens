@@ -1,25 +1,37 @@
-"""``fl eval alignment sample | status`` and ``fl label align`` (task 1.9)."""
+"""``fl eval alignment sample | status | run | tune`` and ``fl label align`` (tasks 1.9, 1.10)."""
 
 from __future__ import annotations
 
 import importlib
 import sys
 from collections import Counter
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import replace
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
+from sqlalchemy.orm import Session
 
+from filinglens.align.tfidf import TfidfModel
+from filinglens.align.types import AlignConfig
+from filinglens.config import get_settings
 from filinglens.db.session import make_engine, session_factory
 from filinglens.edgar.universe import UniverseError, load_universe
-from filinglens.evalalign import gold, sample
+from filinglens.evalalign import gold, run, sample
+from filinglens.evalalign.baselines import METHODS
+from filinglens.evalalign.metrics import DEFAULT_RESAMPLES, DEFAULT_SEED
+from filinglens.report import render_alignment, update_section
 from filinglens.versions import PARSER_VERSION
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SAMPLE = _REPO_ROOT / "eval" / "alignment" / "sample.toml"
 DEFAULT_GOLD = _REPO_ROOT / "eval" / "alignment" / "gold"
+DEFAULT_RESULTS = _REPO_ROOT / "eval" / "alignment" / "results"
+DEFAULT_CONFIG = _REPO_ROOT / "config" / "align.toml"
+DEFAULT_RESULTS_MD = _REPO_ROOT / "docs" / "RESULTS.md"
 
 eval_app = typer.Typer(no_args_is_help=True, help="Evaluation of the pipeline.")
 alignment_app = typer.Typer(no_args_is_help=True, help="Alignment gold data (SPEC 6.5).")
@@ -217,3 +229,205 @@ def align_command(
     app = server.create_app(sample_path=path, gold_root=gold_root, include_test=include_test)
     typer.echo(f"Labelling tool: http://127.0.0.1:{port}/  (Ctrl-C to stop)")
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+
+
+# ------------------------------------------------------------------ run and tune (1.10)
+
+
+@contextmanager
+def _open_session() -> Iterator[Session]:
+    """A session on the development database (tests replace this function)."""
+    engine = make_engine()
+    try:
+        with session_factory(engine)() as session:
+            yield session
+    finally:
+        engine.dispose()
+
+
+def _default_idf() -> Path:
+    return get_settings().data_dir / "models" / "idf_v1.npz"
+
+
+SampleOpt = Annotated[Path, typer.Option("--sample", help="The sample file.")]
+GoldOpt = Annotated[Path, typer.Option("--gold-root", help="Directory of gold files.")]
+IdfOpt = Annotated[
+    Path | None, typer.Option("--idf", help="IDF model (default data/models/idf_v1.npz).")
+]
+ConfigOpt = Annotated[Path, typer.Option("--config", help="Aligner thresholds (TOML).")]
+ResultsOpt = Annotated[Path, typer.Option("--results-dir", help="Where result files go.")]
+
+
+def _prepare(
+    split: str, sample_path: Path, config: Path, idf: Path | None, write: bool
+) -> tuple[sample.SampleFile, list[sample.SamplePair], run.GitState, AlignConfig, TfidfModel]:
+    """Everything checked before the database is opened; raises ``run.EvalError``."""
+    try:
+        current = sample.read_sample(sample_path)
+    except sample.SampleError as exc:
+        raise run.EvalError(f"cannot read the sample file: {exc}") from exc
+    pairs = run.select_pairs(current.pairs, split)
+    git = run.git_state()
+    if write:
+        run.require_clean_src(git)
+    try:
+        cfg = AlignConfig.from_toml(config)
+    except (OSError, ValueError) as exc:
+        raise run.EvalError(f"cannot read the aligner config: {exc}") from exc
+    model_path = idf or _default_idf()
+    if not model_path.exists():
+        raise run.EvalError(
+            f"no IDF model at {model_path}: run `fl align fit-idf --universe t1_rag` first"
+        )
+    return current, pairs, git, cfg, TfidfModel.load(model_path)
+
+
+def _print_disagreements(found: list[Mapping[str, Any]]) -> None:
+    worst = run.worst_disagreements(found, 10)
+    typer.echo(
+        f"\nfull algorithm: {len(found)} gold edge(s) not reproduced; the largest {len(worst)}:"
+    )
+    for d in worst:
+        g = d["gold"]
+        preds = "; ".join(f"{p['label']} {p['old']}->{p['new']}" for p in d["pred"]) or "none"
+        typer.echo(f"- {d['pair']} Item {d['item']}: gold {g['label']} {g['old']}->{g['new']}")
+        typer.echo(f"    predicted: {preds}")
+        typer.echo(f"    old: {d['old_text'] or '-'}")
+        typer.echo(f"    new: {d['new_text'] or '-'}")
+
+
+@alignment_app.command("run")
+def run_command(
+    split: Annotated[str, typer.Option("--split", help="Only dev in this task.")] = "dev",
+    method: Annotated[
+        str, typer.Option("--method", help=f"One of {', '.join(METHODS)}, or all.")
+    ] = "all",
+    write: Annotated[
+        bool, typer.Option("--write", help="Also regenerate the docs/RESULTS.md section.")
+    ] = False,
+    sample_path: SampleOpt = DEFAULT_SAMPLE,
+    gold_root: GoldOpt = DEFAULT_GOLD,
+    idf: IdfOpt = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+    results_dir: ResultsOpt = DEFAULT_RESULTS,
+    results_md: Annotated[
+        Path, typer.Option("--results-md", help="The results page --write updates.")
+    ] = DEFAULT_RESULTS_MD,
+) -> None:
+    """Score the aligner, its ablations and the baselines on the gold files of a split."""
+    methods = list(METHODS) if method == "all" else [method]
+    try:
+        if method != "all" and method not in METHODS:
+            raise run.EvalError(
+                f"unknown method {method!r}; expected one of {', '.join(METHODS)} or all"
+            )
+        current, pairs, git, cfg, model = _prepare(split, sample_path, config, idf, write)
+        with _open_session() as session:
+            datas = run.load_pair_data(session, pairs, gold_root)
+        results = run.evaluate(datas, methods, model.sim_matrix, cfg)
+        now = datetime.now(UTC)
+        record = run.base_record(
+            kind="run",
+            run_id=run.make_run_id(now, split, git.short),
+            now=now,
+            split=split,
+            methods=methods,
+            cfg=cfg,
+            config_path=config,
+            idf_version=model.version,
+            git=git,
+            sample_path=sample_path,
+            sample_seed=current.seed,
+            sample_universe=current.universe,
+            pairs=pairs,
+            n_resamples=DEFAULT_RESAMPLES,
+            seed=DEFAULT_SEED,
+        )
+        record["results"] = results
+        path = run.write_result(results_dir, record)
+    except run.EvalError as exc:
+        raise _fail(str(exc)) from exc
+
+    typer.echo(render_alignment(record))
+    if "full" in results:
+        typer.echo("\nfull algorithm, per pair: non-identical F1 (all-edge F1)")
+        for row in results["full"]["per_pair"]:
+            typer.echo(
+                f"  {row['old_accession']} -> {row['new_accession']}: "
+                f"{row['f1_ni']:.3f} ({row['f1']:.3f})"
+            )
+        _print_disagreements(results["full"]["disagreements"])
+    typer.echo(f"\nwrote {path}")
+    if write:
+        update_section(results_md, f"alignment-{split}", render_alignment(record))
+        typer.echo(f"updated the alignment-{split} section of {results_md}")
+
+
+@alignment_app.command("tune")
+def tune_command(
+    write: Annotated[
+        bool, typer.Option("--write", help="Store the chosen thresholds in the config file.")
+    ] = False,
+    sample_path: SampleOpt = DEFAULT_SAMPLE,
+    gold_root: GoldOpt = DEFAULT_GOLD,
+    idf: IdfOpt = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+    results_dir: ResultsOpt = DEFAULT_RESULTS,
+) -> None:
+    """Grid-search tau, move_threshold and split_gain on the dev split (full algorithm)."""
+    split = "dev"
+    try:
+        current, pairs, git, cfg, model = _prepare(split, sample_path, config, idf, write)
+        with _open_session() as session:
+            datas = run.load_pair_data(session, pairs, gold_root)
+        outcome = run.tune(
+            datas, model.sim_matrix, cfg, on_pair=lambda name: typer.echo(f"tuned {name}")
+        )
+        now = datetime.now(UTC)
+        run_id = run.make_run_id(now, split, git.short)
+        record = run.base_record(
+            kind="tune",
+            run_id=run_id,
+            now=now,
+            split=split,
+            methods=["full"],
+            cfg=cfg,
+            config_path=config,
+            idf_version=model.version,
+            git=git,
+            sample_path=sample_path,
+            sample_seed=current.seed,
+            sample_universe=current.universe,
+            pairs=pairs,
+            n_resamples=DEFAULT_RESAMPLES,
+            seed=DEFAULT_SEED,
+        )
+        record["tune"] = outcome.as_dict()
+        path = run.write_result(results_dir, record)
+    except run.EvalError as exc:
+        raise _fail(str(exc)) from exc
+
+    combos = [(m, g) for m in run.MOVE_GRID for g in run.GAIN_GRID]
+    f1 = {(r["tau"], r["move_threshold"], r["split_gain"]): r["f1_ni"] for r in outcome.grid}
+    typer.echo("non-identical F1 on dev; columns are move_threshold/split_gain")
+    typer.echo("tau   " + " ".join(f"{m:.2f}/{g:.2f}" for m, g in combos))
+    for tau in run.TAU_GRID:
+        typer.echo(f"{tau:.2f}  " + " ".join(f"{f1[(tau, m, g)]:9.4f}" for m, g in combos))
+    d = outcome.default
+    typer.echo(
+        f"\ndefaults {run.SPEC_DEFAULTS}: F1 {d['f1_ni']:.4f} "
+        f"(95% CI {d['ci_f1_ni'][0]:.4f}-{d['ci_f1_ni'][1]:.4f}, half-width {d['half_width']:.4f})"
+    )
+    b = outcome.best
+    typer.echo(f"best ({b['tau']}, {b['move_threshold']}, {b['split_gain']}): F1 {b['f1_ni']:.4f}")
+    typer.echo(outcome.reason)
+    typer.echo(f"chosen: {outcome.chosen}")
+    typer.echo(f"\nwrote {path}")
+    if write:
+        config.write_text(run.render_config(outcome.chosen, run_id), encoding="utf-8")
+        typer.echo(f"wrote {config}")
+        if outcome.chosen != (cfg.tau, cfg.move_threshold, cfg.split_gain):
+            typer.echo(
+                "thresholds changed: bump ALIGNER_VERSION and run `fl align run --force` "
+                "for the universe before any later task uses stored edges"
+            )

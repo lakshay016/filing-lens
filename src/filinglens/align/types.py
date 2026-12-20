@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import dataclasses
+import tomllib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 import numpy as np
@@ -85,6 +88,62 @@ class AlignConfig:
     max_sim_cells: int = 25_000_000  # refuse to build a bigger similarity matrix
     enable_moves: bool = True  # Stage 3, within and across Items
     enable_splitmerge: bool = True  # Stage 4
+
+    @classmethod
+    def from_toml(cls, path: Path) -> AlignConfig:
+        """Read top-level keys named like the fields; omitted fields keep the spec defaults.
+
+        An unknown key, a value of the wrong type, or a threshold outside ``[0, 1]`` raises
+        ``ValueError``. An integer is accepted for a float field.
+        """
+        with path.open("rb") as handle:
+            data = tomllib.load(handle)
+        defaults = cls()
+        names = [f.name for f in dataclasses.fields(cls)]
+        values: dict[str, float | int | bool] = {n: getattr(defaults, n) for n in names}
+        for name, value in data.items():
+            if name not in values:
+                raise ValueError(f"{path}: unknown setting {name!r}")
+            expected = type(values[name])
+            if expected is float and type(value) is int:
+                value = float(value)
+            if type(value) is not expected:
+                raise ValueError(
+                    f"{path}: {name} must be {expected.__name__}, got {type(value).__name__}"
+                )
+            if name in _THRESHOLDS and not 0.0 <= value <= 1.0:
+                raise ValueError(f"{path}: {name} must be in [0, 1], got {value}")
+            values[name] = value
+
+        def num(name: str) -> float:
+            v = values[name]
+            assert isinstance(v, float)
+            return v
+
+        def whole(name: str) -> int:
+            v = values[name]
+            assert isinstance(v, int) and not isinstance(v, bool)
+            return v
+
+        def flag(name: str) -> bool:
+            v = values[name]
+            assert isinstance(v, bool)
+            return v
+
+        return cls(
+            tau=num("tau"),
+            move_threshold=num("move_threshold"),
+            split_gain=num("split_gain"),
+            split_containment=num("split_containment"),
+            max_gap_cells=whole("max_gap_cells"),
+            band=whole("band"),
+            max_sim_cells=whole("max_sim_cells"),
+            enable_moves=flag("enable_moves"),
+            enable_splitmerge=flag("enable_splitmerge"),
+        )
+
+
+_THRESHOLDS = ("tau", "move_threshold", "split_gain", "split_containment")
 
 
 @dataclass(frozen=True, slots=True)
