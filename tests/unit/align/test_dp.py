@@ -24,6 +24,11 @@ def test_lowest_index_tie() -> None:
     assert align_gap(_m([[0.9], [0.9]]), 0.5) == [(0, 0)]
 
 
+def test_tie_between_crossing_pairs_prefers_lowest_old_index() -> None:
+    # (0, 1) and (1, 0) score the same; "old unmatched" is tried first in the traceback
+    assert align_gap(_m([[0.0, 0.9], [0.9, 0.0]]), 0.5) == [(0, 1)]
+
+
 # E9
 def test_order_is_forced() -> None:
     assert align_gap(_m([[0.9, 0.2], [0.3, 0.6]]), 0.5) == [(0, 0), (1, 1)]
