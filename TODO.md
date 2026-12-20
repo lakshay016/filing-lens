@@ -62,7 +62,8 @@ Use the [implementation and review brief](docs/briefs/reader-first.md) for reade
 
 ### R3 · Finish paragraph matching
 
-- [ ] Choose broader development and held-out company sets (§6.5). Reserve unseen assistant benchmark cases separately. Run coverage task 1.6.
+- [x] Run coverage task 1.6 on `t1_rag` (36 companies, FY2014–2025): 92.2% of filings have Items 1A and 7 `ok` ([coverage](docs/RESULTS.md)).
+- [ ] Choose broader development and held-out company sets (§6.5) with the 1.9 sampler. Reserve unseen assistant benchmark cases separately.
 - [ ] [you] Prepare blind gold alignments.
 - [ ] Compare moves, rewordings, splits and merges against the verified v6 baseline and simple methods (1.7–1.10). Review ambiguous links and coverage gaps.
 - [ ] Review development errors, freeze the selected method and score the held-out set once (1.11). Record limitations.

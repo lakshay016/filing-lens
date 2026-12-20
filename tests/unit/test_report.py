@@ -114,6 +114,10 @@ def test_cli_write_is_opt_in_and_refuses_dirty_src(
     written = runner.invoke(app, [*args, "--write", "--allow-dirty"])
     assert written.exit_code == 0
     assert written.stdout in output.read_text()
+    assert "<!-- BEGIN coverage-sample -->" in output.read_text()
+    output.write_text("<!-- BEGIN coverage -->\nold\n<!-- END coverage -->\n" + output.read_text())
+    assert runner.invoke(app, [*args, "--write", "--allow-dirty"]).exit_code == 0
+    assert "<!-- BEGIN coverage -->\nold\n<!-- END coverage -->" in output.read_text()
     assert "hidden" not in record.read_text()
     data = json.loads(record.read_text())
     assert data["meta"]["commit"] == "abc-dirty"

@@ -68,7 +68,7 @@ def coverage_command(
             )
         body = render_coverage(report.rows, report.reasons, meta, excluded=report.excluded)
         if write:
-            update_section(_ROOT / "docs/RESULTS.md", "coverage", body)
+            update_section(_ROOT / "docs/RESULTS.md", f"coverage-{uni.name}", body)
             write_run_record(
                 _ROOT / "eval/runs" / f"coverage_{uni.name}.json",
                 {

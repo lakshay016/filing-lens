@@ -1,0 +1,25 @@
+# t1_rag universe (SPEC §4): every company in the FinanceBench open set plus the sample
+# holdings, original 10-Ks, fiscal 2014–2025. Frozen at 2025 so later filings cannot
+# change the cohort. Drafted with `fl universe draft-t1` on 2026-12-19; unresolved names
+# resolved by the lead on 2026-12-20 (recorded in docs/briefs/R3-milestones.md).
+#
+# Development companies (t0_dev: AAPL, MSFT, XOM, JPM, COST) are included for coverage
+# but are excluded from the held-out alignment sample (SPEC §6.5).
+name = "t1_rag"
+forms = ["10-K", "10-K405"]
+fiscal_year_min = 2014
+fiscal_year_max = 2025
+store_raw = true
+tickers = [
+  # FinanceBench, matched by the draft
+  "MMM", "ADBE", "AMCR", "AXP", "AWK", "BBY", "XYZ", "BA", "CVS", "KO", "GIS", "JNJ",
+  "KHC", "LMT", "NFLX", "NKE", "PYPL", "PEP", "PFE", "ULTA", "WMT",
+  # FinanceBench, name-normalisation misses resolved by ticker
+  "AMD", "AMZN", "GLW", "MGM", "VZ",
+  # sample holdings not covered above
+  "NVDA",
+]
+# By CIK: development companies (Apple, Microsoft, Exxon Mobil Corp, JPMorgan Chase,
+# Costco; the draft mapped "XOM" to a different registrant) and FinanceBench companies
+# no longer in SEC's ticker file (Activision Blizzard, acquired 2023; Foot Locker; AES).
+ciks = [320193, 789019, 34088, 19617, 909832, 718877, 850209, 874761]
